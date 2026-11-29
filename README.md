@@ -33,6 +33,29 @@ stages a deterministic screenshot scene.
 
 ## Structure
 
+## What's new in V4
+
+- **Clean live combat:** mid-fight frame-data/telemetry banners, move-reach
+  strings and tip boxes are gone from live play. Only one small
+  edge-anchored popup reads at a time (`COUNTER! +180`,
+  `JUST GUARD! +4f` at the upper HUD edge) — the depth evidence moved to
+  Training Lab, the Codex and the post-match ledger.
+- **Six distinct silhouettes:** electric-teal Kaelen, 1.4x-shoulder Bram in
+  burnt orange and brass with a horned pauldron, emerald/ivory Yan-Mei Shen
+  with topknot hairpin and twin floating censers, violet/silver Vespera
+  with veiled hood and split cloak, crimson/amber Taro under a wide bamboo
+  hat — all 210–240px, 3px ink outlines, bright rim light, 110px+ spacing
+  in staged shots, luminous mid-ground lanes behind the fighters.
+- **Reach in meters:** the floor ruler, reach arcs, frame strip, draft
+  move lists and Codex all read reach in meters (1 m = 96 px) — Vespera's
+  `Long Bell Thrust` is 2.4m, the guard-shot ruler reads 1.8m.
+- **Visible 6-fighter roster:** the draft scene now shows all six fighters
+  as a portrait strip (silhouette + archetype + HP/SPD/RCH/PWR bars) with
+  a data-driven mixup tip, beside the per-fighter match-up panels and the
+  Pick-1-of-3 relic draft.
+- **Lab-only HITSTOP badge:** the `HITSTOP 13f` badge and the full Read
+  Caller / frame-meter telemetry now live in Training Lab only.
+
 ## What's new in V3
 
 - **Bigger sculpted fighters:** 210–240px tall (scale 1.40–1.56), broad
@@ -57,9 +80,9 @@ stages a deterministic screenshot scene.
   KO finale shows `K.O.! P1 WINS · 2-1` and the full Post-Match Combat Ledger
   (DMG · max combo · counters · guard breaks · just guards · punishes ·
   throw techs · feats). Health bars are chip-segmented.
-- **Yan-Mei Shen:** the Porcelain Alchemist is renamed (was Mei-Ling Zhou)
-  so no name overlaps any commercial game. Sora's heavy is now
-  `Wrench Cleave · 118px`; Vespera's signature is `Long Bell Thrust · 232px`.
+- **Yan-Mei Shen:** the Porcelain Alchemist's name is fully original, with
+  no overlap with any commercial game. Sora's heavy is
+  `Wrench Cleave · 1.2m`; Vespera's signature is `Long Bell Thrust · 2.4m`.
 
 ## What's new in V2
 
