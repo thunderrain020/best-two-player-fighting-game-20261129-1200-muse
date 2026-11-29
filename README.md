@@ -33,9 +33,38 @@ stages a deterministic screenshot scene.
 
 ## Structure
 
-`game/src/` is 54 small ESM modules, each under 6,144 B and named for its
+## What's new in V2
+
+- **Articulated fighters:** two-segment legs with joints and boots,
+  distinct torsos and costumes, headgear per fighter (welder hat, hood,
+  headband, talisman, horned cowl, bamboo hat), 2.5px ink outlines and rim
+  light — no more stick figures. KO bodies sprawl with dropped hats and
+  weapons. Fighters are taller (scale 1.22–1.38, ~175–210px).
+- **Grounded stages:** per-arena architecture (ships and pier pilings,
+  kiln wall and furnace glow, belltower gears and pendulum, tea-court
+  veranda, forge molten trough, pagoda eaves), luminous horizon bands,
+  brighter skies, every prop on the floor — nothing floats.
+- **Guard-Break gauge:** blocking chips a 100pt guard gauge under each HP
+  bar; at 0 the guard breaks (45f hitstun, `GUARD BREAK!`). Guard
+  regenerates +0.4/frame out of blockstun.
+- **Frame data, visible:** Training Lab shows hurtboxes (green), pushbox
+  (blue), attack box (red), a dashed reach arc with a `REACH Npx` label on
+  the floor, and a frame strip (startup / active / recovery / on block /
+  on hit / pushback / reach) — toggle with `[H]`.
+- **Counter-hit system:** `COUNTER! +180`, `THROW!`, `CROSS-UP!`,
+  `PUNISH!`, `JUST GUARD! +4f` and combo callouts now read
+  `5-HIT! · 184 DMG`; total damage and max combo land on the results
+  strip (`S MAX COMBO 9 · PUNISH 3 · JUST GUARD 4 · 1,000 DMG · FEATS 1`).
+- **Per-fighter stats:** archetype (Brawler / Rushdown / Grappler /
+  Alchemist / Zoner / Trickster) plus HP / SPD / RCH / PWR bars on the HUD
+  and in the compact draft match-up panels.
+- **SUPER READY** pulses beside the Heat tier name when Heat hits the top
+  tier; hit-stop sparks are white-hot cores with motion-smear weapon arcs.
+
+`game/src/` is 59 small ESM modules, each under 6,144 B and named for its
 one job: `core/` (loop, state, input, audio), `data/` (fighters, moves,
 arenas, relics, sets, feats, bosses), `entities/` (fighter, hitbox,
 projectile, particle, callout), `systems/` (physics, combat, guard, heat,
-AI, draft, goals, progression, shots), `render/` (backdrop, props,
-fighters, weapons, FX, lighting, scene) and `ui/` (HUD, overlays).
+AI, draft, goals, progression, shots), `render/` (backdrop, architecture,
+props, fighters, headgear, KO bodies, weapons, FX, telegraphs, lighting,
+scene) and `ui/` (HUD, overlays).

@@ -32,6 +32,22 @@ export function burstDust(state, x, y, n) {
 export function burstRing(state, x, y, color) {
   spawnParticle(state, { x, y, life: 16, size: 10, color, kind: 'ring' });
 }
+// Multi-layered directional impact burst: white-hot core, shockwave ring,
+// radiating gold/crimson spikes and directional ember streaks.
+export function burstImpact(state, x, y, dir, color, n) {
+  spawnParticle(state, { x, y, life: 10, size: 26, color, kind: 'core' });
+  burstRing(state, x, y, color);
+  for (let i = 0; i < n; i += 1) {
+    const a = (Math.random() - 0.5) * Math.PI * 1.4 + (dir >= 0 ? 0 : Math.PI);
+    const sp = 200 + Math.random() * 320;
+    spawnParticle(state, {
+      x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40,
+      life: 12 + Math.random() * 10, size: 4 + Math.random() * 3,
+      color: i % 3 === 0 ? '#ff5a3c' : color, kind: 'streak', grav: 420,
+    });
+  }
+  burstSparks(state, x, y, dir, '#ffffff', Math.ceil(n / 2));
+}
 export function stepParticles(state, dt) {
   for (const p of state.particles) {
     p.life -= 1;

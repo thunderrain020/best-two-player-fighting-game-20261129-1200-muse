@@ -11,6 +11,7 @@ export function startRound(state) {
   for (const f of [p1, p2]) {
     f.hp = f.maxHp; f.ko = false; f.heat = 0;
     f.move = null; f.moveDef = null; f.combo = 0; f.comboTimer = 0;
+    f.guardPts = 100; f.comboDmg = 0;
     setState(f, 'idle');
   }
   state.timerFrames = Math.round(ROUND_TIME / STEP);

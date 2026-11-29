@@ -31,6 +31,10 @@ let last = performance.now();
 
 function handleKeys() {
   const acts = input.takeActions();
+  if (input.pressed.has('KeyH') && state.mode === 'training' && state.screen === 'play') {
+    state.showReach = !state.showReach;
+    input.pressed.delete('KeyH'); // toggle only; do not also fire P1's special
+  }
   if (acts & ACTION_PAUSE) {
     if (state.screen === 'play') state.screen = 'paused';
     else if (state.screen === 'paused') state.screen = 'play';
@@ -61,6 +65,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min((now - last) / 1000, 0.25);
   last = now;
+  handleKeys(); // before the step, so the [H] toggle can swallow the press
   if (state.screen === 'play') {
     acc += dt;
     while (acc >= STEP) { stepMatch(state, input); acc -= STEP; }
@@ -71,7 +76,6 @@ function frame(now) {
     stepAmbient(state, dt);
     spawnDrift(state);
   }
-  handleKeys();
   handleAction(state, input.clickButton());
   input.registerButtons(renderScene(ctx, state, state.overlay));
   for (const e of drainEvents(state)) status.textContent = e.message;

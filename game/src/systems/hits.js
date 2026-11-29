@@ -7,13 +7,14 @@ import { setState } from '../entities/fighter.js';
 import { isGuarding, guardBlocks, applyBlock } from './guard.js';
 import { addHeat } from './heat.js';
 import { spawnCallout } from '../entities/callout.js';
-import { burstSparks, burstDust, burstRing } from '../entities/particle.js';
+import { burstSparks, burstDust, burstRing, burstImpact } from '../entities/particle.js';
 
 export function resolveHit(state, attacker, defender, move, counter) {
   const dmg = Math.max(1, Math.round(move.dmg * attacker.mods.dmgMul * defender.mods.takenMul * (counter ? 1.25 : 1)));
   defender.hp = Math.max(0, defender.hp - dmg);
   defender.lastHitBy = move.name;
   if (move.type === 'throw') state.stats.throws += 1;
+  state.stats.totalDmg = (state.stats.totalDmg || 0) + dmg;
   addHeat(attacker, 5);
   addHeat(defender, 4);
   state.hitstop = move.hs + (counter ? 3 : 0);
@@ -21,7 +22,7 @@ export function resolveHit(state, attacker, defender, move, counter) {
   defender.flash = 6;
   const hx = defender.x - defender.facing * 20;
   const hy = FIELD.groundY + defender.y - 90;
-  burstSparks(state, hx, hy, attacker.facing, '#ffd76a', counter ? 14 : 9);
+  burstImpact(state, hx, hy, attacker.facing, counter ? '#ff8a3c' : '#ffd76a', counter ? 14 : 9);
   if (move.kd || defender.hp <= 0) {
     setState(defender, 'knockdown');
     defender.stateT = 0;
@@ -32,11 +33,23 @@ export function resolveHit(state, attacker, defender, move, counter) {
     defender.stateT = 0;
     defender.hitstunFrames = move.hstun;
   }
-  attacker.combo = defender.comboTimer > 0 ? attacker.combo + 1 : 1;
+  const continuing = attacker.comboTimer > 0;
+  attacker.combo = continuing ? attacker.combo + 1 : 1;
+  attacker.comboDmg = continuing ? attacker.comboDmg + dmg : dmg;
   attacker.comboTimer = 90;
   state.stats.maxCombo = Math.max(state.stats.maxCombo, attacker.combo);
-  if (attacker.combo >= 5) spawnCallout(state, attacker.x, attacker.y - 170, `${attacker.combo}-HIT!`, '#f2c94c', false);
-  if (counter) spawnCallout(state, hx, hy - 40, 'COUNTER!', '#ff8a3c', true);
+  if (attacker.combo >= 2) spawnCallout(state, attacker.x, attacker.y - 170, `${attacker.combo}-HIT! · ${attacker.comboDmg} DMG`, '#f2c94c', false);
+  if (counter) spawnCallout(state, hx, hy - 40, 'COUNTER! +180', '#ff8a3c', true);
+  if (move.type === 'throw') {
+    spawnCallout(state, hx, hy - 70, 'THROW!', '#ff8a3c', true);
+    burstRing(state, hx, hy, '#ff8a3c');
+  }
+  // Cross-up: an air attack that lands from behind — the attacker's facing
+  // is stale from before the jump, so it points away from the defender.
+  if (move.air && attacker.facing !== Math.sign(defender.x - attacker.x) && defender.x !== attacker.x) {
+    spawnCallout(state, hx, hy - 100, 'CROSS-UP!', '#c9a2ff', true);
+    burstSparks(state, hx, hy, attacker.facing, '#c9a2ff', 10);
+  }
   if (defender.prevState === 'recovery') {
     state.stats.punishes += 1;
     spawnCallout(state, hx, hy - 70, 'PUNISH!', '#7fe3ff', false);
@@ -59,7 +72,13 @@ export function testAttack(state, attacker, defender) {
     const res = applyBlock(state, attacker, defender, move);
     burstSparks(state, defender.x - defender.facing * 20, defender.y - 90, attacker.facing, '#7fe3ff', 8);
     state.hitstop = 4;
-    if (res.just) spawnCallout(state, defender.x, defender.y - 170, 'JUST GUARD! +4f', '#7fe3ff', true);
+    if (res.guardBreak) {
+      setState(defender, 'hitstun');
+      defender.stateT = 0;
+      defender.hitstunFrames = 45;
+      spawnCallout(state, defender.x, defender.y - 170, 'GUARD BREAK!', '#e64848', true);
+      burstRing(state, defender.x, defender.y - 90, '#e64848');
+    } else if (res.just) spawnCallout(state, defender.x, defender.y - 170, 'JUST GUARD! +4f', '#7fe3ff', true);
     else spawnCallout(state, defender.x, defender.y - 160, `BLOCK ${res.chip}`, '#9a8f7a', false);
     return;
   }

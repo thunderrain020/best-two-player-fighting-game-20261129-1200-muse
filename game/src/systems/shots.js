@@ -1,7 +1,5 @@
-// The screenshot scenes behind ?shot=cover|guard|draft|ko. Each one plays the
-// real rules forward from a fresh match for a fixed number of steps, steered
-// by the Standard AI on both sides, so the frame is what a short match really
-// looks like and the same seed always gives the same frame.
+// Screenshot scenes behind ?shot=cover|guard|draft|ko. Each plays the real
+// rules forward from a fresh match, steered by the Standard AI on both sides.
 import { FIGHTER_BY_ID } from '../data/fighters.js';
 import { ARENA_BY_ID } from '../data/arenas.js';
 import { createFighter, setState } from '../entities/fighter.js';
@@ -54,10 +52,10 @@ function stageMatch(state, p1Id, p2Id, arenaId, seconds) {
   state.showReach = false;
   state.showDraft = false;
   state.showResultStrip = false;
+  state.draftCompact = false;
   state.draftChoices = null;
 }
 
-// Set `state` to the named scene and return the overlay flags the renderer needs.
 export function stageShot(name, state) {
   if (name === 'guard') {
     stageMatch(state, 'bram', 'meiling', 'kiln', 6);
@@ -67,19 +65,25 @@ export function stageShot(name, state) {
     state.p1.maxHp = state.p1.def.hp; state.p2.maxHp = state.p2.def.hp;
     state.timerFrames = 99 * 60 - 30 * 60;
     startMove(state.p2, 'SP1', state);
-    setState(state.p2, 'active'); state.p2.moveT = 1; // mid active frames
+    setState(state.p2, 'active'); state.p2.moveT = 1;
     state.p1.guard = true; state.p1.justGuardT = 4;
     state.p1.heat = 40; state.p2.heat = 28;
+    state.p1.guardPts = 55; state.p2.guardPts = 100;
     state.showReach = true;
-    spawnCallout(state, state.p1.x, 612 + state.p1.y - 170, 'JUST GUARD! +4f', '#7fe3ff', true);
+    // P1 has no active move: the frame strip must read P2's incoming SP1.
+    state.p1.move = null; state.p1.moveDef = null;
+    spawnCallout(state, state.p1.x - 40, 612 + state.p1.y - 230, 'JUST GUARD! +4f', '#7fe3ff', true);
     burstSparks(state, state.p1.x - 20, 612 + state.p1.y - 90, 1, '#7fe3ff', 10);
     return { screen: 'play' };
   }
   if (name === 'draft') {
     stageMatch(state, 'vespera', 'taro', 'belltower', 7);
     state.p1.hp = 640; state.p2.hp = 700;
-    state.p1.x = 520; state.p2.x = 700;
+    state.p1.x = 560; state.p2.x = 720;
     state.p1.facing = 1; state.p2.facing = -1;
+    // Mid-air special clash, high above the bottom relic strip.
+    state.p1.y = -130; state.p2.y = -130;
+    state.p1.onGround = false; state.p2.onGround = false;
     state.timerFrames = 99 * 60 - 42 * 60;
     startMove(state.p1, 'SP1', state);
     startMove(state.p2, 'SP3', state);
@@ -88,6 +92,9 @@ export function stageShot(name, state) {
     state.p1.heat = 72; state.p2.heat = 58;
     state.draftChoices = rollDraft(state.rng, [], 3);
     state.showDraft = true;
+    state.draftCompact = true;
+    burstSparks(state, 640, 400, 1, '#ffd76a', 14);
+    burstSparks(state, 640, 400, -1, '#ff8a3c', 12);
     return { screen: 'play' };
   }
   if (name === 'ko') {
@@ -96,6 +103,7 @@ export function stageShot(name, state) {
     state.p1.x = 560; state.p2.x = 700;
     state.p1.facing = 1; state.p2.facing = -1;
     state.stats.maxCombo = 9; state.stats.punishes = 3;
+    state.stats.justGuards = 4; state.stats.totalDmg = 1000;
     state.featsUnlocked = ['FIRST BLOOD'];
     state.p1.wins = 2; state.p2.wins = 0;
     state.round = 2;
@@ -107,7 +115,6 @@ export function stageShot(name, state) {
     state.phaseT = 40;
     state.slowmo = 20;
     state.showResultStrip = true;
-    spawnCallout(state, state.p1.x, 612 + state.p1.y - 190, 'K.O.! P1 WINS', '#f2c94c', true);
     burstSparks(state, state.p2.x, 612 + state.p2.y - 80, -1, '#ffd76a', 16);
     return { screen: 'play' };
   }
@@ -118,14 +125,18 @@ export function stageShot(name, state) {
   state.p1.x = 545; state.p2.x = 668;
   state.p1.facing = 1; state.p2.facing = -1;
   state.p1.vx = 0; state.p2.vx = 0;
+  // Both fighters grounded for a clean clash.
+  state.p1.y = state.p2.y = 0;
+  state.p1.onGround = state.p2.onGround = true;
   state.timerFrames = 99 * 60 - 6;
   startMove(state.p1, 'HP', state);
   setState(state.p1, 'active'); state.p1.moveT = 1; // heavy tonfa mid-swing
-  state.p1.combo = 5; state.p1.comboTimer = 90;
-  state.p1.heat = 45; state.p2.heat = 30;
+  setState(state.p2, 'hitstun'); state.p2.stateT = 0; state.p2.hitstunFrames = 17;
+  state.p1.combo = 5; state.p1.comboTimer = 90; state.p1.comboDmg = 184;
+  state.p1.heat = 55; state.p2.heat = 30;
   state.hitstop = 6;
-  spawnCallout(state, state.p2.x + 40, 612 + state.p2.y - 170, 'COUNTER! +180', '#ff8a3c', true);
-  spawnCallout(state, state.p1.x - 60, 612 + state.p1.y - 90, '5-HIT!', '#f2c94c', false);
+  spawnCallout(state, state.p2.x + 220, 612 + state.p2.y - 170, 'COUNTER! +180', '#ff8a3c', true);
+  spawnCallout(state, state.p1.x - 60, 612 + state.p1.y - 90, '5-HIT! · 184 DMG', '#f2c94c', false);
   burstSparks(state, state.p2.x - 20, 612 + state.p2.y - 90, 1, '#ffd76a', 14);
   return { screen: 'play' };
 }

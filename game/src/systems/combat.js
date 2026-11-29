@@ -1,5 +1,4 @@
 // Fight flow: starting moves, move/stun clocks, hit tests, timer and phases.
-// Hit resolution is in hits.js; round setup/teardown in rounds.js.
 import { WIN_ROUNDS } from '../core/config.js';
 import { moveFor } from '../data/moves.js';
 import { attackBox, hurtBox, overlaps, projectileBox } from '../entities/hitbox.js';
@@ -11,7 +10,7 @@ import { startRound, endRound } from './rounds.js';
 import { spawnProjectile } from '../entities/projectile.js';
 import { pushInput, takeBuffered } from './buffer.js';
 
-// One frame of intent: movement, guard, jumps, dashes, attacks (busy ones buffer 6f).
+// One frame of intent: movement, guard, jumps, dashes, attacks.
 export function applyIntent(state, f, intent, frame) {
   if (!f || f.ko || state.phase !== 'fight') return;
   const foe = f === state.p1 ? state.p2 : state.p1;
@@ -43,7 +42,6 @@ export function applyIntent(state, f, intent, frame) {
       setState(f, 'dash');
     }
   } else {
-    // Busy: buffer the attack, and keep holding guard.
     f.guard = intent.guard && f.onGround;
     if (intent.light) pushInput(f.buffer, 'LP', frame);
     if (intent.heavy) pushInput(f.buffer, 'HP', frame);
@@ -99,7 +97,7 @@ function advanceStun(f) {
   }
   if (f.justGuardT > 0) f.justGuardT -= 1;
   if (f.flash > 0) f.flash -= 1;
-  if (f.comboTimer > 0) { f.comboTimer -= 1; if (f.comboTimer === 0) f.combo = 0; }
+  if (f.comboTimer > 0) { f.comboTimer -= 1; if (f.comboTimer === 0) { f.combo = 0; f.comboDmg = 0; } }
 }
 
 export function stepCombat(state, dt) {
@@ -129,6 +127,7 @@ export function stepCombat(state, dt) {
     f.prevState = f.state;
     advanceMove(f, state);
     advanceStun(f);
+    if (f.guardPts < 100 && f.state !== 'blockstun') f.guardPts = Math.min(100, f.guardPts + 0.4);
   }
   testAttack(state, a, b);
   testAttack(state, b, a);

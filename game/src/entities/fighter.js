@@ -10,6 +10,7 @@ export function createFighter(def, side, x) {
     move: null, moveT: 0, moveDef: null, hasHit: false,
     onGround: true, guard: false, guardLow: false, justGuardT: 0,
     heat: 0, flash: 0, ko: false, wins: 0,
+    guardPts: 100, comboDmg: 0,
     walkPhase: 0, airDashUsed: false, throwTech: false,
     buffer: createBuffer(), wasGuarding: false, dashDir: 1,
     mods: { dmgMul: 1, speedMul: 1, hpAdd: 0, heatMul: 1, chipMul: 1, takenMul: 1, cancelAdd: 0 },
@@ -23,6 +24,7 @@ export function resetFighter(f, x) {
   f.move = null; f.moveT = 0; f.moveDef = null; f.hasHit = false;
   f.onGround = true; f.guard = false; f.guardLow = false; f.justGuardT = 0;
   f.heat = 0; f.flash = 0; f.ko = false; f.combo = 0; f.comboTimer = 0;
+  f.guardPts = 100; f.comboDmg = 0;
 }
 export function setState(f, state) {
   f.state = state; f.stateT = 0;

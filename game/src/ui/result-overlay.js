@@ -13,28 +13,30 @@ export function gradeFor(state) {
   return 'C';
 }
 // Compact match-summary strip for the KO screenshot: medallion + key stats,
-// framed cleanly without hiding the fighters.
+// framed cleanly without hiding the fighters. No empty placeholder circles:
+// the medallion always carries the grade letter.
 export function drawSummaryStrip(ctx, state) {
   const grade = gradeFor(state);
   const s = state.stats;
+  const dmg = (s.totalDmg || 0).toLocaleString('en-US');
   ctx.fillStyle = 'rgba(8,6,12,0.78)';
-  ctx.beginPath(); ctx.roundRect(440, 132, 400, 64, 10); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(360, 132, 560, 64, 10); ctx.fill();
   ctx.strokeStyle = '#e8c574';
   ctx.lineWidth = 1.5;
   ctx.stroke();
   ctx.fillStyle = '#f2c94c';
-  ctx.beginPath(); ctx.arc(472, 164, 20, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(392, 164, 20, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#241d18';
   ctx.font = 'bold 20px Georgia, serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(grade, 472, 165);
+  ctx.fillText(grade, 392, 165);
   ctx.fillStyle = '#f3ead2';
   ctx.font = 'bold 15px system-ui, sans-serif';
-  ctx.fillText(`MAX COMBO ${s.maxCombo}  ·  PUNISH ${s.punishes}  ·  FEATS ${state.featsUnlocked.length}`, 640, 156);
+  ctx.fillText(`MAX COMBO ${s.maxCombo}  ·  PUNISH ${s.punishes}  ·  JUST GUARD ${s.justGuards}  ·  ${dmg} DMG  ·  FEATS ${state.featsUnlocked.length}`, 656, 156);
   ctx.fillStyle = '#9a8f7a';
   ctx.font = '12px system-ui, sans-serif';
-  ctx.fillText('NEXT: REMATCH  ·  CHANGE FIGHTERS  ·  TITLE', 640, 178);
+  ctx.fillText('NEXT: REMATCH  ·  CHANGE FIGHTERS  ·  TITLE', 656, 178);
 }
 export function drawResult(ctx, state) {
   const buttons = [];

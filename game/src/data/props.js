@@ -1,7 +1,12 @@
 // Prop placement per arena: deterministic from the match seed, so the same
 // seed always stages the same arena. Each prop is {kind, x, y, s, layer}
 // where layer 0 is behind the fighters and 1 is foreground framing.
+// Everything is grounded on the floor (y = 612) or the horizon waterline
+// (y = 470 for distant ships and pagodas); tall posts and poles stay out of
+// the centre fighting lane (x 380-900) so the fighters stay unobstructed.
+import { FIELD } from '../core/config.js';
 import { range, int } from '../core/rng.js';
+const GY = FIELD.groundY;
 export function layoutProps(arena, rng) {
   const props = [];
   const kinds = arena.props;
@@ -9,11 +14,14 @@ export function layoutProps(arena, rng) {
     const kind = kinds[i];
     const n = kind === 'lantern' ? 4 : kind === 'banner' ? 3 : 2;
     for (let j = 0; j < n; j += 1) {
-      const layer = kind === 'crate' || kind === 'barrel' || kind === 'anvil' || kind === 'table' || kind === 'basin' ? 1 : 0;
+      const layer = kind === 'crate' || kind === 'barrel' || kind === 'anvil' || kind === 'table' || kind === 'basin' || kind === 'rope' ? 1 : 0;
+      const tall = kind === 'lantern' || kind === 'banner' || kind === 'chimney' || kind === 'shelf';
+      let x = range(rng, 40, 1240);
+      if (tall) x = range(rng, 0, 1) < 0.5 ? range(rng, 40, 320) : range(rng, 960, 1240);
       props.push({
         kind, layer,
-        x: range(rng, 40, 1240),
-        y: layer === 1 ? 612 : kind === 'barge' ? 470 : range(rng, 90, 320),
+        x,
+        y: kind === 'barge' || kind === 'pagoda' ? 470 : GY,
         s: range(rng, 0.7, 1.3),
         hue: int(rng, 0, 3),
         phase: range(rng, 0, Math.PI * 2),

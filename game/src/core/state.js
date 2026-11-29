@@ -32,14 +32,14 @@ export function createState(opts) {
     goals: buildGoals(opts.arenaIndex || 0),
     featsUnlocked: [],
     draft: { choices: [], rerolls: 0 },
-    draftChoices: null,
+    draftChoices: null, draftCompact: false,
     showReach: false, showDraft: false, showResultStrip: false,
     score: 0,
     stats: {
       maxCombo: 0, punishes: 0, justGuards: 0, throwTechs: 0, throws: 0,
       kos: 0, roundsWon: 0, cleanSweep: false, perfectRound: false,
       superFinish: false, heatSpent: false, comeback: false,
-      bossBeaten: false, arcadeCleared: false, endlessWave: 0,
+      bossBeaten: false, arcadeCleared: false, endlessWave: 0, totalDmg: 0,
     },
     progress: newProgress(),
     boss: null, route: null,
@@ -64,6 +64,6 @@ export function resetMatch(state) {
     maxCombo: 0, punishes: 0, justGuards: 0, throwTechs: 0, throws: 0,
     kos: 0, roundsWon: 0, cleanSweep: false, perfectRound: false,
     superFinish: false, heatSpent: false, comeback: false,
-    bossBeaten: false, arcadeCleared: false, endlessWave: 0,
+    bossBeaten: false, arcadeCleared: false, endlessWave: 0, totalDmg: 0,
   };
 }

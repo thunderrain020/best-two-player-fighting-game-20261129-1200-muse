@@ -1,6 +1,8 @@
-// Impact FX: hit sparks (star-bursts), dust, shockwave rings, guard arcs
-// and floating callout text. All of it is drawn from live state.
+// Impact FX: multi-layered directional bursts (white-hot core, radiating
+// spikes, shockwave ring, ember streaks), weapon motion-smear arcs, dust,
+// guard arcs and floating callout text. All of it is drawn from live state.
 import { FONT_DISPLAY } from '../data/palette.js';
+import { FIELD } from '../core/config.js';
 export function drawParticles(ctx, state) {
   for (const p of state.particles) {
     const a = Math.max(0, p.life / p.maxLife);
@@ -14,6 +16,24 @@ export function drawParticles(ctx, state) {
       ctx.moveTo(p.x, p.y);
       ctx.lineTo(p.x - Math.cos(ang) * len, p.y - Math.sin(ang) * len);
       ctx.stroke();
+    } else if (p.kind === 'streak') {
+      ctx.strokeStyle = p.color;
+      ctx.globalAlpha = a;
+      ctx.lineWidth = 3.5;
+      const ang = Math.atan2(p.vy, p.vx);
+      const len = 22 + (1 - a) * 26;
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x - Math.cos(ang) * len, p.y - Math.sin(ang) * len);
+      ctx.stroke();
+    } else if (p.kind === 'core') {
+      const g = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, p.size * (1 + (1 - a) * 0.8));
+      g.addColorStop(0, '#ffffff');
+      g.addColorStop(0.45, p.color);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.globalAlpha = a;
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size * (1 + (1 - a) * 0.8), 0, Math.PI * 2); ctx.fill();
     } else if (p.kind === 'ring') {
       ctx.strokeStyle = p.color;
       ctx.globalAlpha = a * 0.9;
@@ -46,20 +66,47 @@ export function drawCallouts(ctx, state) {
   }
   ctx.globalAlpha = 1;
 }
+// Sweeping weapon motion-smear arc during a move's active frames.
+export function drawWeaponArc(ctx, f) {
+  if (!f.moveDef || f.state !== 'active') return;
+  const cx = f.x;
+  const cy = FIELD.groundY + f.y - 100;
+  const r = (f.moveDef.reach || 80) + 26;
+  const dir = f.facing;
+  const prog = Math.min(1, f.moveT / Math.max(1, f.moveDef.active));
+  const a0 = dir === 1 ? -0.9 + prog * 0.9 : Math.PI - 0.9 + prog * 0.9;
+  const a1 = a0 + (dir === 1 ? 1.1 : -1.1);
+  ctx.save();
+  ctx.globalAlpha = 0.5 * (1 - prog * 0.4);
+  ctx.strokeStyle = f.def.accent;
+  ctx.lineWidth = 16;
+  ctx.beginPath(); ctx.arc(cx, cy, r, Math.min(a0, a1), Math.max(a0, a1)); ctx.stroke();
+  ctx.globalAlpha = 0.85;
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(cx, cy, r, Math.min(a0, a1), Math.max(a0, a1)); ctx.stroke();
+  ctx.restore();
+}
 export function drawGuardArc(ctx, f) {
   if (f.state !== 'blockstun' && f.justGuardT <= 0) return;
   const x = f.x + f.facing * 34;
   const y = f.y + 612 - 84;
-  ctx.strokeStyle = f.justGuardT > 0 ? '#ffd76a' : '#7fe3ff';
+  const gold = f.justGuardT > 0;
+  ctx.strokeStyle = gold ? '#ffd76a' : '#7fe3ff';
   ctx.globalAlpha = 0.9;
-  ctx.lineWidth = 4;
+  ctx.lineWidth = 5;
   ctx.beginPath();
-  ctx.arc(x, y, 44, -Math.PI / 2.6, Math.PI / 2.6);
+  ctx.arc(x, y, 48, -Math.PI / 2.6, Math.PI / 2.6);
+  ctx.stroke();
+  ctx.globalAlpha = 0.35;
+  ctx.lineWidth = 12;
+  ctx.beginPath();
+  ctx.arc(x, y, 48, -Math.PI / 2.6, Math.PI / 2.6);
   ctx.stroke();
   ctx.globalAlpha = 0.25;
   ctx.fillStyle = '#7fe3ff';
   ctx.beginPath();
-  ctx.arc(x, y, 44, -Math.PI / 2.6, Math.PI / 2.6);
+  ctx.arc(x, y, 48, -Math.PI / 2.6, Math.PI / 2.6);
   ctx.lineTo(x, y);
   ctx.closePath();
   ctx.fill();

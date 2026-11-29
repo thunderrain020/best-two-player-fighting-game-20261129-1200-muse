@@ -8,8 +8,8 @@ export function drawControlBar(ctx, state) {
   ctx.fillStyle = '#e8c574';
   ctx.fillRect(0, y - 14, FIELD.width, 2);
   const text = state.mode === 'versus'
-    ? 'P1: WASD + F/G/H/T/R  ·  P2: ARROWS + J/K/L/U/O  ·  [ESC] PAUSE  ·  [C] CODEX'
-    : 'P1: WASD + F/G/H/T/R  ·  [ESC] PAUSE  ·  [C] CODEX  ·  [T] TRAINING HITBOXES';
+    ? 'P1: WASD + F/G/H/T/R  ·  P2: ARROWS + J/K/L/U/O  ·  [ESC] PAUSE  ·  [C] CODEX  ·  [H] HITBOXES'
+    : 'P1: WASD + F/G/H/T/R  ·  [ESC] PAUSE  ·  [C] CODEX  ·  [H] HITBOXES';
   ctx.fillStyle = '#f3ead2';
   ctx.font = `13px ${FONT_BODY}`;
   ctx.textAlign = 'center';

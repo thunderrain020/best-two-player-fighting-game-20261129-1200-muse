@@ -1,65 +1,89 @@
 // One weapon per fighter, posed from the front-hand position the fighter
-// draw computed. Weapons swing with the attack and trail the fighter's arc.
-import { FIELD } from '../core/config.js';
-export function drawWeapon(ctx, f, t, hx, hy) {
-  const gy = FIELD.groundY;
-  const x = f.x + f.facing * hx;
-  const y = gy + f.y + hy;
+// draw computed (world coords) and scaled by s so weapons match the bigger
+// bodies. Ink-outlined, so the weapon reads as part of the silhouette.
+const INK = '#0d0a10';
+function bar(ctx, x1, y1, x2, y2, w, color) {
+  ctx.strokeStyle = INK; ctx.lineWidth = w + 4; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  ctx.strokeStyle = color; ctx.lineWidth = w;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+}
+function ball(ctx, x, y, r, fill) {
+  ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(x, y, r + 2, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+}
+export function drawWeapon(ctx, f, t, hx, hy, s) {
+  const x = hx;
+  const y = hy;
   const d = f.def;
+  const sc = s || 1;
   const swing = ['startup', 'active'].includes(f.state) ? 1 : 0;
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(f.facing, 1);
-  ctx.strokeStyle = d.accent;
-  ctx.fillStyle = d.accent;
-  ctx.lineWidth = 5;
-  ctx.lineCap = 'round';
+  ctx.scale(sc, sc);
   switch (d.weapon) {
     case 'tonfa':
       ctx.rotate(swing ? -0.5 : 0.2);
-      ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(30, -6); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(6, 0); ctx.lineTo(6, 14); ctx.stroke();
+      bar(ctx, -6, 0, 34, -7, 7, '#8a6a3f');
+      bar(ctx, 6, 0, 6, 16, 6, '#6b4f33');
+      ball(ctx, 34, -7, 5, '#e8c574');
+      ctx.fillStyle = '#cfd8dc';
+      ctx.beginPath(); ctx.arc(10, -10, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(20, -11, 2.5, 0, Math.PI * 2); ctx.fill();
       break;
     case 'ribbon': {
-      ctx.strokeStyle = d.cloth;
-      ctx.lineWidth = 4;
+      ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.lineCap = 'round';
       for (let i = 0; i < 2; i += 1) {
-        ctx.beginPath(); ctx.moveTo(0, i * 6);
-        ctx.quadraticCurveTo(26, -14 + i * 10 + Math.sin(t * 3 + i) * 6, 52 + i * 8, -4 + i * 12);
+        ctx.beginPath(); ctx.moveTo(0, i * 7);
+        ctx.quadraticCurveTo(28, -16 + i * 11 + Math.sin(t * 3 + i) * 7, 56 + i * 9, -4 + i * 13);
         ctx.stroke();
       }
-      ctx.fillStyle = '#f2c94c';
-      ctx.beginPath(); ctx.arc(54, -2, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = d.cloth; ctx.lineWidth = 4;
+      for (let i = 0; i < 2; i += 1) {
+        ctx.beginPath(); ctx.moveTo(0, i * 7);
+        ctx.quadraticCurveTo(28, -16 + i * 11 + Math.sin(t * 3 + i) * 7, 56 + i * 9, -4 + i * 13);
+        ctx.stroke();
+      }
+      ball(ctx, 58, -2, 6, '#f2c94c');
+      ball(ctx, 66, 11, 6, '#f2c94c');
       break;
     }
     case 'gauntlet':
+      ctx.fillStyle = INK;
+      ctx.beginPath(); ctx.roundRect(-4, -14, 32, 26, 7); ctx.fill();
       ctx.fillStyle = '#5a6a72';
-      ctx.beginPath(); ctx.roundRect(-2, -12, 26, 22, 6); ctx.fill();
-      ctx.fillStyle = '#e8c574';
-      ctx.fillRect(20, -8, 6, 14);
+      ctx.beginPath(); ctx.roundRect(-2, -12, 28, 22, 6); ctx.fill();
+      ctx.fillStyle = '#e8c574'; ctx.fillRect(22, -8, 7, 14);
+      ctx.fillStyle = '#8a9aa2';
+      for (let i = 0; i < 3; i += 1) ctx.fillRect(4 + i * 8, -12, 3, 22);
       break;
     case 'censer': {
-      const sw = Math.sin(t * 2.2) * 8 + (swing ? 14 : 0);
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(10 + sw, 26); ctx.stroke();
-      ctx.fillStyle = '#c9a227';
-      ctx.beginPath(); ctx.arc(12 + sw, 32, 10, 0, Math.PI * 2); ctx.fill();
+      const sw = Math.sin(t * 2.2) * 9 + (swing ? 16 : 0);
+      bar(ctx, 0, 0, 12 + sw, 28, 3, '#8a6a3f');
+      ball(ctx, 14 + sw, 34, 12, '#c9a227');
       ctx.fillStyle = '#ff8a3c';
-      ctx.beginPath(); ctx.arc(12 + sw, 32, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(14 + sw, 34, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,138,60,0.35)';
+      ctx.beginPath(); ctx.arc(14 + sw, 34, 18, 0, Math.PI * 2); ctx.fill();
       break;
     }
     case 'bellpole':
       ctx.rotate(swing ? -0.9 : -0.35);
-      ctx.beginPath(); ctx.moveTo(-14, 26); ctx.lineTo(30, -44); ctx.stroke();
-      ctx.fillStyle = '#c9a227';
-      ctx.beginPath(); ctx.arc(34, -48, 11, 0, Math.PI * 2); ctx.fill();
+      bar(ctx, -16, 28, 34, -48, 6, '#8a6a3f');
+      ctx.strokeStyle = INK; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(30, -42); ctx.lineTo(38, -54); ctx.stroke();
+      ball(ctx, 40, -58, 13, '#c9a227');
+      ctx.fillStyle = '#8a6a1f';
+      ctx.beginPath(); ctx.arc(40, -58, 6, 0, Math.PI * 2); ctx.fill();
       break;
     case 'flail': {
-      const sw = Math.sin(t * 3.1) * 10 + (swing ? 18 : 0);
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(20 + sw, 18); ctx.stroke();
-      ctx.fillStyle = '#ff8a3c';
-      ctx.beginPath(); ctx.arc(26 + sw, 24, 11, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#ffd76a';
-      ctx.beginPath(); ctx.arc(26 + sw, 24, 5, 0, Math.PI * 2); ctx.fill();
+      const sw = Math.sin(t * 3.1) * 11 + (swing ? 20 : 0);
+      bar(ctx, 0, 0, 22 + sw, 20, 3, '#8a6a3f');
+      ball(ctx, 30 + sw, 26, 13, '#ff8a3c');
+      ball(ctx, 30 + sw, 26, 6, '#ffd76a');
+      ctx.fillStyle = 'rgba(255,138,60,0.35)';
+      ctx.beginPath(); ctx.arc(30 + sw, 26, 20, 0, Math.PI * 2); ctx.fill();
       break;
     }
     default: break;
