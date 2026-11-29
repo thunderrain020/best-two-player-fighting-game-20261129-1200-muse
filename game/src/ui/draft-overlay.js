@@ -20,10 +20,10 @@ function statBar(ctx, x, y, label, v) {
   ctx.fillStyle = '#e8c574';
   ctx.fillRect(x + 34, y - 4, 110 * (v / 10), 8);
 }
-function fighterPanel(ctx, x, y, f, flip) {
+function fighterPanel(ctx, x, y, f) {
   const d = f.def;
   ctx.fillStyle = 'rgba(8,6,12,0.78)';
-  ctx.beginPath(); ctx.roundRect(x, y, 250, 196, 10); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(x, y, 268, 196, 10); ctx.fill();
   ctx.strokeStyle = d.accent;
   ctx.lineWidth = 1.5;
   ctx.stroke();
@@ -38,26 +38,25 @@ function fighterPanel(ctx, x, y, f, flip) {
   ctx.fillStyle = '#f3ead2';
   ctx.font = `11px ${FONT_BODY}`;
   ctx.fillText(d.title, x + 12, y + 60);
-  const s = d.stats || { hp: 5, spd: 5, rch: 5, pwr: 5 };
+  const s = d.stats;
   statBar(ctx, x + 12, y + 84, 'HP', s.hp);
   statBar(ctx, x + 12, y + 102, 'SPD', s.spd);
   statBar(ctx, x + 12, y + 120, 'RCH', s.rch);
   statBar(ctx, x + 12, y + 138, 'PWR', s.pwr);
-  // Signature moves with range and frame data.
+  // Signature moves with range and frame data (startup/active/recovery/on-block).
   ctx.fillStyle = '#9a8f7a';
-  ctx.font = `11px ${FONT_NUM}`;
+  ctx.font = `10px ${FONT_NUM}`;
   const moves = ['SP1', 'SP2', 'SP3'].map((id) => moveFor(d.id, id));
   moves.forEach((m, i) => {
     if (!m) return;
-    ctx.fillText(`${m.name} · ${m.reach}px · ${m.startup}f/${m.active}f/${m.recovery}f`, x + 12, y + 162 + i * 14);
+    ctx.fillText(`${m.name} · ${m.reach}px · S${m.startup} A${m.active} R${m.recovery} · ${-m.bstun} OB`, x + 12, y + 162 + i * 14);
   });
-  void flip;
 }
 function drawCompactDraft(ctx, state) {
   const buttons = [];
   // Side match-up panels — never over the centre fighting lane.
-  fighterPanel(ctx, 16, 118, state.p1, false);
-  fighterPanel(ctx, 1014, 118, state.p2, true);
+  fighterPanel(ctx, 16, 118, state.p1);
+  fighterPanel(ctx, 996, 118, state.p2);
   // Slim top-centre clash label.
   ctx.fillStyle = 'rgba(8,6,12,0.78)';
   ctx.beginPath(); ctx.roundRect(440, 118, 400, 34, 8); ctx.fill();
@@ -78,8 +77,8 @@ function drawCompactDraft(ctx, state) {
     ctx.stroke();
     ctx.fillStyle = set.color;
     ctx.beginPath(); ctx.roundRect(x + 10, y + 8, 160, 22, 5); ctx.fill();
-    textCentered(ctx, set.name.toUpperCase(), x + 90, y + 20, `bold 10px ${FONT_BODY}`, '#241d18');
-    textCentered(ctx, r.name, x + 90, y + 48, `bold 14px ${FONT_DISPLAY}`, '#f3ead2');
+    textCentered(ctx, set.name.toUpperCase(), x + 90, y + 20, `bold 11px ${FONT_BODY}`, '#241d18');
+    textCentered(ctx, r.name, x + 90, y + 48, `bold 16px ${FONT_DISPLAY}`, '#f3ead2');
     textCentered(ctx, r.rarity, x + 90, y + 68, `bold 11px ${FONT_BODY}`, r.rarity === 'Mythic' ? '#f2c94c' : r.rarity === 'Rare' ? '#7fe3ff' : '#9a8f7a');
     textCentered(ctx, set.focus, x + 90, y + 84, `10px ${FONT_BODY}`, PALETTE.muted);
     buttons.push({ x, y, w: 180, h: 94, action: `draft:${i}` });

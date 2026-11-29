@@ -1,7 +1,7 @@
 // Procedural articulated fighters: distinct silhouettes per fighter via
 // palette, headgear, build and costume, posed by state. Bodies are drawn in
 // a ~150-unit local space and scaled by def.scale so each fighter stands
-// ~175-210 px tall. Drawn facing right; the caller flips with scale(facing, 1).
+// 210-240 px tall. Drawn facing right; the caller flips with scale(facing, 1).
 // Rim-lit so silhouettes read at thumbnail size.
 import { FIELD } from '../core/config.js';
 import { drawBody } from './fighter-body.js';
@@ -46,8 +46,8 @@ export function drawFighter(ctx, f, t) {
   if (f.flash > 0) {
     ctx.globalAlpha = 0.65;
     ctx.fillStyle = '#ffffff';
-    ctx.beginPath(); ctx.roundRect(-w / 2, -112, w, 56, 9); ctx.fill();
-    ctx.beginPath(); ctx.arc(4, -124, 13, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(-w / 2 - 3, -118, w + 6, 62, 10); ctx.fill();
+    ctx.beginPath(); ctx.arc(4, -126, 14, 0, Math.PI * 2); ctx.fill();
     ctx.globalAlpha = 1;
   }
   ctx.restore();

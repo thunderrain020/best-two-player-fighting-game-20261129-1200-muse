@@ -1,12 +1,13 @@
-// Slim match HUD: health bars, Guard-Break gauges, round pips, 99-second
-// timer, 3-tier Heat meters with SUPER READY, names with archetype tags.
+// Match HUD: health bars, Guard-Break gauges, round pips, timer,
+// Heat tiers with SUPER READY, names with archetype tags.
 import { PALETTE, FONT_DISPLAY, FONT_NUM, FONT_BODY } from '../data/palette.js';
 import { heatTier, heatTierName } from '../systems/heat.js';
 import { pill } from './pills.js';
+const PANEL = 'rgba(8,6,12,0.8)';
 
 function healthBar(ctx, x, y, w, f, flip) {
   const ratio = Math.max(0, f.hp / f.maxHp);
-  ctx.fillStyle = 'rgba(8,6,12,0.8)';
+  ctx.fillStyle = PANEL;
   ctx.fillRect(x - 2, y - 2, w + 4, 22);
   ctx.strokeStyle = PALETTE.brass;
   ctx.lineWidth = 1.5;
@@ -17,10 +18,13 @@ function healthBar(ctx, x, y, w, f, flip) {
   ctx.fillStyle = grad;
   if (flip) ctx.fillRect(x + w * (1 - ratio), y, w * ratio, 18);
   else ctx.fillRect(x, y, w * ratio, 18);
+  // Chip segments: blocked chip damage reads on the bar.
+  ctx.fillStyle = 'rgba(8,6,12,0.55)';
+  for (let i = 1; i < 8; i++) ctx.fillRect(x + w * i / 8 - 1, y, 2, 18);
 }
 function guardBar(ctx, x, y, w, f, flip) {
   const ratio = Math.max(0, (f.guardPts ?? 100) / 100);
-  ctx.fillStyle = 'rgba(8,6,12,0.8)';
+  ctx.fillStyle = PANEL;
   ctx.fillRect(x - 1, y - 1, w + 2, 9);
   ctx.fillStyle = ratio < 0.3 ? '#e64848' : '#7fe3ff';
   if (flip) ctx.fillRect(x + w * (1 - ratio), y, w * ratio, 7);
@@ -28,7 +32,7 @@ function guardBar(ctx, x, y, w, f, flip) {
   ctx.strokeStyle = 'rgba(127,227,255,0.5)';
   ctx.lineWidth = 1;
   ctx.strokeRect(x - 1, y - 1, w + 2, 9);
-  ctx.fillStyle = '#9a8f7a';
+  ctx.fillStyle = PALETTE.muted;
   ctx.font = `bold 8px ${FONT_BODY}`;
   ctx.textBaseline = 'middle';
   if (flip) { ctx.textAlign = 'right'; ctx.fillText('GUARD', x - 6, y + 4); }
@@ -38,7 +42,7 @@ function pips(ctx, cx, y, wins, color) {
   for (let i = 0; i < 2; i += 1) {
     ctx.beginPath();
     ctx.arc(cx + (i - 0.5) * 22, y, 7, 0, Math.PI * 2);
-    ctx.fillStyle = i < wins ? color : 'rgba(8,6,12,0.7)';
+    ctx.fillStyle = i < wins ? color : PANEL;
     ctx.fill();
     ctx.strokeStyle = PALETTE.brass;
     ctx.lineWidth = 1.5;
@@ -47,13 +51,13 @@ function pips(ctx, cx, y, wins, color) {
 }
 function heatMeter(ctx, x, y, w, f, flip, frame) {
   const ratio = f.heat / 100;
-  ctx.fillStyle = 'rgba(8,6,12,0.8)';
+  ctx.fillStyle = PANEL;
   ctx.fillRect(x, y, w, 10);
   const tier = heatTier(f);
   const color = tier >= 3 ? '#ff6a2c' : tier === 2 ? '#ff8a3c' : tier === 1 ? '#e8a94c' : '#5a5245';
   ctx.fillStyle = color;
   ctx.fillRect(x, y, w * ratio, 10);
-  ctx.strokeStyle = 'rgba(232,197,116,0.6)';
+  ctx.strokeStyle = 'rgba(232,197,116,.6)';
   ctx.lineWidth = 1;
   ctx.strokeRect(x, y, w, 10);
   ctx.fillStyle = '#f3ead2';
@@ -67,8 +71,8 @@ function heatMeter(ctx, x, y, w, f, flip, frame) {
     ctx.globalAlpha = 0.65 + 0.35 * Math.sin(frame * 0.15);
     ctx.fillStyle = '#f2c94c';
     ctx.font = `bold 11px ${FONT_BODY}`;
-    if (flip) { ctx.textAlign = 'right'; ctx.fillText('SUPER READY', x - 8 - tw - 14, y + 5); }
-    else { ctx.textAlign = 'left'; ctx.fillText('SUPER READY', x + w + 8 + tw + 14, y + 5); }
+    ctx.textAlign = flip ? 'right' : 'left';
+    ctx.fillText('SUPER READY', flip ? x - 8 - tw - 14 : x + w + 8 + tw + 14, y + 5);
     ctx.globalAlpha = 1;
   }
 }
@@ -82,8 +86,8 @@ function nameTag(ctx, x, y, f, flip) {
   ctx.fillText(label, x, y);
   ctx.font = `bold 11px ${FONT_BODY}`;
   ctx.fillStyle = '#f2c94c';
-  if (flip) { ctx.textAlign = 'right'; ctx.fillText(f.def.arch || '', x - lw - 10, y); }
-  else { ctx.textAlign = 'left'; ctx.fillText(f.def.arch || '', x + lw + 10, y); }
+  ctx.textAlign = flip ? 'right' : 'left';
+  ctx.fillText(f.def.arch || '', flip ? x - lw - 10 : x + lw + 10, y);
 }
 export function drawHUD(ctx, state) {
   const { p1, p2 } = state;
@@ -95,7 +99,7 @@ export function drawHUD(ctx, state) {
   guardBar(ctx, 20, 58, 520, p1, false);
   guardBar(ctx, 740, 58, 520, p2, true);
   const secs = Math.max(0, Math.ceil(state.timerFrames / 60));
-  ctx.fillStyle = 'rgba(8,6,12,0.8)';
+  ctx.fillStyle = PANEL;
   ctx.beginPath();
   ctx.arc(640, 44, 26, 0, Math.PI * 2);
   ctx.fill();
@@ -105,7 +109,7 @@ export function drawHUD(ctx, state) {
   ctx.fillStyle = '#f3ead2';
   ctx.font = `bold 26px ${FONT_NUM}`;
   ctx.textAlign = 'center';
-  ctx.fillText(String(secs), 640, 45);
+  ctx.fillText(secs, 640, 45);
   pips(ctx, 588, 92, p1.wins, '#e8c574');
   pips(ctx, 692, 92, p2.wins, '#e8c574');
   heatMeter(ctx, 20, 72, 220, p1, false, state.frame);
@@ -139,7 +143,7 @@ export function drawHUD(ctx, state) {
     ctx.strokeStyle = 'rgba(8,6,12,0.9)';
     const loser = state.p1.ko ? state.p1 : state.p2.ko ? state.p2 : null;
     const winner = loser ? (loser === state.p1 ? state.p2 : state.p1) : null;
-    const label = loser ? `K.O.! ${winner.side === 0 ? 'P1' : 'P2'} WINS` : 'TIME UP!';
+    const label = loser ? `K.O.! ${winner.side === 0 ? 'P1' : 'P2'} WINS · ${state.p1.wins}-${state.p2.wins}` : 'TIME UP!';
     ctx.strokeText(label, 640, 300);
     ctx.fillStyle = '#e64848';
     ctx.fillText(label, 640, 300);

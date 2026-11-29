@@ -22,7 +22,9 @@ export function resolveHit(state, attacker, defender, move, counter) {
   defender.flash = 6;
   const hx = defender.x - defender.facing * 20;
   const hy = FIELD.groundY + defender.y - 90;
-  burstImpact(state, hx, hy, attacker.facing, counter ? '#ff8a3c' : '#ffd76a', counter ? 14 : 9);
+  state.lastImpact = { x: hx, y: hy, dir: attacker.facing, counter };
+  if (counter) state.stats.counters = (state.stats.counters || 0) + 1;
+  burstImpact(state, hx, hy, attacker.facing, counter ? '#ff8a3c' : '#ffd76a', counter ? 18 : 12);
   if (move.kd || defender.hp <= 0) {
     setState(defender, 'knockdown');
     defender.stateT = 0;
@@ -39,7 +41,10 @@ export function resolveHit(state, attacker, defender, move, counter) {
   attacker.comboTimer = 90;
   state.stats.maxCombo = Math.max(state.stats.maxCombo, attacker.combo);
   if (attacker.combo >= 2) spawnCallout(state, attacker.x, attacker.y - 170, `${attacker.combo}-HIT! · ${attacker.comboDmg} DMG`, '#f2c94c', false);
-  if (counter) spawnCallout(state, hx, hy - 40, 'COUNTER! +180', '#ff8a3c', true);
+  if (counter) {
+    spawnCallout(state, hx, hy - 40, 'COUNTER! +180', '#ff8a3c', true);
+    spawnCallout(state, hx, hy - 88, 'CAUGHT IN STARTUP · +20% DMG', '#ff8a3c', false);
+  }
   if (move.type === 'throw') {
     spawnCallout(state, hx, hy - 70, 'THROW!', '#ff8a3c', true);
     burstRing(state, hx, hy, '#ff8a3c');
@@ -53,6 +58,7 @@ export function resolveHit(state, attacker, defender, move, counter) {
   if (defender.prevState === 'recovery') {
     state.stats.punishes += 1;
     spawnCallout(state, hx, hy - 70, 'PUNISH!', '#7fe3ff', false);
+    spawnCallout(state, hx, hy - 104, 'WHIFF PUNISHED · 3f INTO 8f RECOVERY', '#7fe3ff', false);
   }
   if (defender.hp <= 0) {
     defender.ko = true;
@@ -73,13 +79,14 @@ export function testAttack(state, attacker, defender) {
     burstSparks(state, defender.x - defender.facing * 20, defender.y - 90, attacker.facing, '#7fe3ff', 8);
     state.hitstop = 4;
     if (res.guardBreak) {
+      state.stats.guardBreaks = (state.stats.guardBreaks || 0) + 1;
       setState(defender, 'hitstun');
       defender.stateT = 0;
       defender.hitstunFrames = 45;
       spawnCallout(state, defender.x, defender.y - 170, 'GUARD BREAK!', '#e64848', true);
       burstRing(state, defender.x, defender.y - 90, '#e64848');
     } else if (res.just) spawnCallout(state, defender.x, defender.y - 170, 'JUST GUARD! +4f', '#7fe3ff', true);
-    else spawnCallout(state, defender.x, defender.y - 160, `BLOCK ${res.chip}`, '#9a8f7a', false);
+    else spawnCallout(state, defender.x, defender.y - 160, `BLOCK: ${defender.guardLow ? 'LOW' : 'HIGH'} · CHIP ${res.chip}`, '#9a8f7a', false);
     return;
   }
   if (move.type === 'throw') {

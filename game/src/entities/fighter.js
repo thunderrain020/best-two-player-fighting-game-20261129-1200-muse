@@ -39,7 +39,7 @@ export function isStunned(f) {
   return ['hitstun', 'blockstun', 'knockdown', 'ko'].includes(f.state);
 }
 export function heightOf(f) {
-  if (f.state === 'crouch') return 96;
+  if (f.state === 'crouch') return 150;
   if (f.state === 'knockdown' || f.state === 'ko') return 44;
   return f.def.height;
 }

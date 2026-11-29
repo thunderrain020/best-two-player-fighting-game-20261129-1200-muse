@@ -28,7 +28,7 @@ export function drawHitboxes(ctx, state) {
   }
 }
 export function drawReachArc(ctx, state, f) {
-  if (!state.showReach || !f.moveDef) return;
+  if ((!state.showReach && !state.showReachArc) || !f.moveDef) return;
   const b = attackBox(f, f.moveDef);
   if (!b) return;
   const cx = f.x;
@@ -41,14 +41,36 @@ export function drawReachArc(ctx, state, f) {
   ctx.arc(cx, cy, r, f.facing === 1 ? -0.7 : Math.PI - 0.7, f.facing === 1 ? 0.7 : Math.PI + 0.7);
   ctx.stroke();
   ctx.setLineDash([]);
-  // Label below the arc's lower end, on the floor clear of the frame strip.
-  const lx = cx + f.facing * r * Math.cos(0.7);
-  const ly = cy + r * Math.sin(0.7) + 18;
+  // Label at the arc's far horizontal end, clear of the fighters.
+  const lx = cx + f.facing * r;
+  const ly = cy - 22;
+  const lab = `REACH ${f.moveDef.reach}px`;
   ctx.fillStyle = 'rgba(127,227,255,0.95)';
   ctx.font = `bold 13px ${FONT_NUM}`;
   ctx.textBaseline = 'middle';
-  if (f.facing === 1) { ctx.textAlign = 'right'; ctx.fillText(`REACH ${f.moveDef.reach}px`, lx - 8, ly); }
-  else { ctx.textAlign = 'left'; ctx.fillText(`REACH ${f.moveDef.reach}px`, lx + 8, ly); }
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = 'rgba(8,6,12,0.85)';
+  if (f.facing === 1) { ctx.textAlign = 'left'; ctx.strokeText(lab, lx + 8, ly); ctx.fillText(lab, lx + 8, ly); }
+  else { ctx.textAlign = 'right'; ctx.strokeText(lab, lx - 8, ly); ctx.fillText(lab, lx - 8, ly); }
+}
+// Floor reach ruler: a ticked line on the floor from the attacker's feet to
+// the move's full reach, so the range reads in px at a glance.
+export function drawReachRuler(ctx, state, f) {
+  if (!state.showReach || !f.moveDef) return;
+  const y = FIELD.groundY + 34;
+  const x0 = f.x;
+  const x1 = f.x + f.facing * f.moveDef.reach;
+  ctx.strokeStyle = 'rgba(127,227,255,0.9)';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+  for (const x of [x0, x1, (x0 + x1) / 2]) {
+    ctx.beginPath(); ctx.moveTo(x, y - 6); ctx.lineTo(x, y + 6); ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(127,227,255,0.95)';
+  ctx.font = `bold 11px ${FONT_NUM}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(`${f.moveDef.reach}px`, (x0 + x1) / 2, y + 13);
 }
 export function drawFrameStrip(ctx, state) {
   if (state.mode !== 'training' && !state.showReach) return;
@@ -56,21 +78,52 @@ export function drawFrameStrip(ctx, state) {
   const active = [state.p1, state.p2].find((x) => x.state === 'active' && x.moveDef);
   const f = active || (state.p1.moveDef ? state.p1 : state.p2.moveDef ? state.p2 : state.p1);
   const m = f.moveDef;
-  const lines = m
-    ? [`${f.def.name} — ${m.name}`, `HITSTOP ${m.hs}f · STARTUP ${m.startup}f · ACTIVE ${m.active}f · RECOVERY ${m.recovery}f`, `ON BLOCK ${-m.bstun}f · ON HIT +${m.hstun - m.recovery}f · PUSHBACK ${m.bstun + 4}px · REACH ${m.reach}px`]
-    : ['Frame Data — no move active', 'Press F / G / H to see startup, active, recovery', ''];
+  const y0 = 536, w = 600, h = 100;
   ctx.fillStyle = 'rgba(8,6,12,0.78)';
-  ctx.fillRect(16, 548, 560, 74);
+  ctx.fillRect(16, y0, w, h);
   ctx.strokeStyle = '#e8c574';
   ctx.lineWidth = 1.5;
-  ctx.strokeRect(16, 548, 560, 74);
-  ctx.fillStyle = '#f3ead2';
-  ctx.font = `bold 13px ${FONT_BODY}`;
+  ctx.strokeRect(16, y0, w, h);
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText(lines[0], 28, 566);
+  const head = state.trainingDummy
+    ? `TRAINING DUMMY: ${state.trainingDummy} · GUARD BLOCKED — ${f.def.name.toUpperCase()} · ${m ? m.name.toUpperCase() : ''}`
+    : m ? `${f.def.name} — ${m.name}` : 'Frame Data — no move active';
+  ctx.fillStyle = '#f3ead2';
+  ctx.font = `bold 13px ${FONT_BODY}`;
+  ctx.fillText(head, 28, y0 + 16);
+  if (!m) {
+    ctx.fillStyle = '#9a8f7a';
+    ctx.font = `12px ${FONT_NUM}`;
+    ctx.fillText('Press F / G / H to see startup, active, recovery', 28, y0 + 40);
+    return;
+  }
+  // Segmented frame meter: green startup, red active, blue recovery.
+  const total = m.startup + m.active + m.recovery;
+  const bx = 28, bw = 300, by = y0 + 30, bh = 14;
+  const segs = [[m.startup, '#3fae5a', `S${m.startup}`], [m.active, '#e64848', `A${m.active}`], [m.recovery, '#4f7df3', `R${m.recovery}`]];
+  let sx = bx;
+  for (const [n, col, lab] of segs) {
+    const sw = (bw * n) / total;
+    ctx.fillStyle = col;
+    ctx.fillRect(sx, by, sw, bh);
+    if (sw > 22) {
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `bold 10px ${FONT_NUM}`;
+      ctx.fillText(lab, sx + 3, by + 7);
+    }
+    sx += sw;
+  }
+  ctx.strokeStyle = '#0d0a10';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(bx, by, bw, bh);
   ctx.fillStyle = '#9a8f7a';
   ctx.font = `12px ${FONT_NUM}`;
-  ctx.fillText(lines[1], 28, 586);
-  if (lines[2]) ctx.fillText(lines[2], 28, 606);
+  ctx.fillText(`STARTUP ${m.startup}f · ACTIVE ${m.active}f · RECOVERY ${m.recovery}f`, bx + bw + 12, by + 7);
+  ctx.fillStyle = '#f3ead2';
+  ctx.font = `12px ${FONT_NUM}`;
+  ctx.fillText(`ON BLOCK ${-m.bstun}f · ON HIT +${m.hstun - m.recovery}f · PUSHBACK ${m.bstun + 4}px · REACH ${m.reach}px`, 28, y0 + 62);
+  ctx.fillStyle = '#7fe3ff';
+  ctx.font = `bold 12px ${FONT_BODY}`;
+  ctx.fillText(state.showReach ? 'READ CALLER · WHIFF PUNISHED · 3f INTO 8f RECOVERY' : 'Press F / G / H to see startup, active, recovery', 28, y0 + 84);
 }

@@ -12,21 +12,21 @@ export const ARENAS = [
     sky: ['#232c52', '#5a4a7d'], floor: '#4a3626', floorLine: '#6b4f33',
     glow: '#ffb85c', accent: '#e8a94c', horizon: '#c98a4a', drift: 'embers',
     props: ['lantern', 'barge', 'crate', 'rope', 'banner'],
-    desc: 'Indigo harbor night, swaying pier lanterns, moored barge silhouettes.',
+    desc: 'Indigo harbor night, timber pier gantry with hung lanterns and guild banners, moored barge silhouettes.',
   },
   {
     id: 'kiln', name: 'Porcelain Kiln', stage: 'S2',
     sky: ['#4a241c', '#8a4526'], floor: '#5a3a28', floorLine: '#7d5238',
     glow: '#ff7a3c', accent: '#e64848', horizon: '#d86a2e', drift: 'ash',
     props: ['shelf', 'crate', 'chimney', 'lantern'],
-    desc: 'Terracotta brick arches, glowing kiln furnace mouth, drifting ash.',
+    desc: 'Terracotta brick arches, glowing kiln furnace mouth, brick ceiling rafters, drifting ash.',
   },
   {
     id: 'belltower', name: 'Clockwork Belltower', stage: 'S3',
     sky: ['#2a3048', '#55648f'], floor: '#3a3f4a', floorLine: '#5a6274',
     glow: '#e8c574', accent: '#c9a227', horizon: '#8a94b8', drift: 'gears',
     props: ['banner', 'crate', 'lantern'],
-    desc: 'Brass escapement gears, pendulum shadow, moonlit stone parapet.',
+    desc: 'Brass escapement gears, pendulum shadow, moonlit stone parapet, giant gears framing the upper corners.',
   },
   {
     id: 'teacourt', name: 'Saffron Tea-Court', stage: 'S4',
@@ -40,7 +40,7 @@ export const ARENAS = [
     sky: ['#2e1e1c', '#5e3226'], floor: '#33302e', floorLine: '#57504a',
     glow: '#ff8a3c', accent: '#ff6a2c', horizon: '#e05e1e', drift: 'sparks',
     props: ['anvil', 'barrel', 'lantern'],
-    desc: 'Molten anvil trough, rising sparks, hammered iron chains.',
+    desc: 'Molten anvil trough, rising sparks, hammered iron chains anchored to overhead forge rafters.',
   },
   {
     id: 'jaderoof', name: 'Imperial Jade Roof', stage: 'S6',

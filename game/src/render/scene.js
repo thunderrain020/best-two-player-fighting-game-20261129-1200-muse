@@ -6,7 +6,8 @@ import { drawBackdrop } from './backdrop.js';
 import { drawProps } from './stage-props.js';
 import { drawFighter } from './fighter-draw.js';
 import { drawParticles, drawCallouts, drawGuardArc, drawHitFlash, drawProjectiles, drawWeaponArc } from './fx-draw.js';
-import { drawReachArc, drawFrameStrip, drawHitboxes } from './telegraph.js';
+import { drawImpactBurst } from './impact.js';
+import { drawReachArc, drawFrameStrip, drawHitboxes, drawReachRuler } from './telegraph.js';
 import { drawLighting } from './lighting.js';
 import { cameraOffset, zoomFor } from './camera.js';
 import { drawHUD } from '../ui/hud.js';
@@ -28,15 +29,20 @@ export function renderScene(ctx, state, overlay) {
   ctx.translate(-640, -360);
   drawBackdrop(ctx, state.arena, state.frame / 60);
   drawProps(ctx, state.arena, state.props, state.frame / 60, 0);
-  drawReachArc(ctx, state, state.p1);
-  drawReachArc(ctx, state, state.p2);
+  drawReachRuler(ctx, state, state.p1);
+  drawReachRuler(ctx, state, state.p2);
   drawFighter(ctx, state.p1, state.frame / 60);
   drawFighter(ctx, state.p2, state.frame / 60);
+  // Reach arc + label after the fighters so the label is never hidden
+  // under the defender standing at the arc's far end (guard shot).
+  drawReachArc(ctx, state, state.p1);
+  drawReachArc(ctx, state, state.p2);
   drawWeaponArc(ctx, state.p1);
   drawWeaponArc(ctx, state.p2);
   drawHitboxes(ctx, state);
   drawProjectiles(ctx, state);
   drawParticles(ctx, state);
+  drawImpactBurst(ctx, state);
   drawGuardArc(ctx, state.p1);
   drawGuardArc(ctx, state.p2);
   drawCallouts(ctx, state);

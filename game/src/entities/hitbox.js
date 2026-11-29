@@ -4,17 +4,17 @@
 import { heightOf } from './fighter.js';
 export function hurtBox(f) {
   const h = heightOf(f);
-  return { x: f.x - 26, y: f.y - h, w: 52, h };
+  return { x: f.x - 30, y: f.y - h, w: 60, h };
 }
 export function attackBox(f, move) {
   if (!move) return null;
   const reach = move.reach;
   const x = f.facing === 1 ? f.x + 10 : f.x - 10 - reach;
-  const y = f.y - 118;
-  return { x, y, w: reach, h: 74 };
+  const y = f.y - 140;
+  return { x, y, w: reach, h: 80 };
 }
 export function pushBox(f) {
-  return { x: f.x - 23, y: f.y - heightOf(f), w: 46, h: heightOf(f) };
+  return { x: f.x - 28, y: f.y - heightOf(f), w: 56, h: heightOf(f) };
 }
 export function overlaps(a, b) {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;

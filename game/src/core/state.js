@@ -33,10 +33,12 @@ export function createState(opts) {
     featsUnlocked: [],
     draft: { choices: [], rerolls: 0 },
     draftChoices: null, draftCompact: false,
-    showReach: false, showDraft: false, showResultStrip: false,
+    showReach: false, showReachArc: false, showDraft: false, showResultStrip: false,
+    lastImpact: null, trainingDummy: null,
     score: 0,
     stats: {
       maxCombo: 0, punishes: 0, justGuards: 0, throwTechs: 0, throws: 0,
+      counters: 0, guardBreaks: 0,
       kos: 0, roundsWon: 0, cleanSweep: false, perfectRound: false,
       superFinish: false, heatSpent: false, comeback: false,
       bossBeaten: false, arcadeCleared: false, endlessWave: 0, totalDmg: 0,
@@ -62,6 +64,7 @@ export function resetMatch(state) {
   state.score = 0;
   state.stats = {
     maxCombo: 0, punishes: 0, justGuards: 0, throwTechs: 0, throws: 0,
+    counters: 0, guardBreaks: 0,
     kos: 0, roundsWon: 0, cleanSweep: false, perfectRound: false,
     superFinish: false, heatSpent: false, comeback: false,
     bossBeaten: false, arcadeCleared: false, endlessWave: 0, totalDmg: 0,

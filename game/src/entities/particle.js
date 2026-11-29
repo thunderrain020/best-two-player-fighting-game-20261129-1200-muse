@@ -35,7 +35,7 @@ export function burstRing(state, x, y, color) {
 // Multi-layered directional impact burst: white-hot core, shockwave ring,
 // radiating gold/crimson spikes and directional ember streaks.
 export function burstImpact(state, x, y, dir, color, n) {
-  spawnParticle(state, { x, y, life: 10, size: 26, color, kind: 'core' });
+  spawnParticle(state, { x, y, life: 10, size: 34, color, kind: 'core' });
   burstRing(state, x, y, color);
   for (let i = 0; i < n; i += 1) {
     const a = (Math.random() - 0.5) * Math.PI * 1.4 + (dir >= 0 ? 0 : Math.PI);

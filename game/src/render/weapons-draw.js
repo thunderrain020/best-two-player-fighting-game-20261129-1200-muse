@@ -25,65 +25,66 @@ export function drawWeapon(ctx, f, t, hx, hy, s) {
   switch (d.weapon) {
     case 'tonfa':
       ctx.rotate(swing ? -0.5 : 0.2);
-      bar(ctx, -6, 0, 34, -7, 7, '#8a6a3f');
-      bar(ctx, 6, 0, 6, 16, 6, '#6b4f33');
-      ball(ctx, 34, -7, 5, '#e8c574');
+      bar(ctx, -6, 0, 46, -9, 9, '#8a6a3f');
+      bar(ctx, 6, 0, 6, 18, 7, '#6b4f33');
+      ball(ctx, 46, -9, 6, '#e8c574');
       ctx.fillStyle = '#cfd8dc';
-      ctx.beginPath(); ctx.arc(10, -10, 3, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(20, -11, 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(12, -12, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(24, -13, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(36, -12, 3, 0, Math.PI * 2); ctx.fill();
       break;
     case 'ribbon': {
-      ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.lineCap = 'round';
+      ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.lineCap = 'round';
       for (let i = 0; i < 2; i += 1) {
         ctx.beginPath(); ctx.moveTo(0, i * 7);
         ctx.quadraticCurveTo(28, -16 + i * 11 + Math.sin(t * 3 + i) * 7, 56 + i * 9, -4 + i * 13);
         ctx.stroke();
       }
-      ctx.strokeStyle = d.cloth; ctx.lineWidth = 4;
+      ctx.strokeStyle = d.cloth; ctx.lineWidth = 5;
       for (let i = 0; i < 2; i += 1) {
         ctx.beginPath(); ctx.moveTo(0, i * 7);
         ctx.quadraticCurveTo(28, -16 + i * 11 + Math.sin(t * 3 + i) * 7, 56 + i * 9, -4 + i * 13);
         ctx.stroke();
       }
-      ball(ctx, 58, -2, 6, '#f2c94c');
-      ball(ctx, 66, 11, 6, '#f2c94c');
+      ball(ctx, 58, -2, 7, '#f2c94c');
+      ball(ctx, 66, 11, 7, '#f2c94c');
       break;
     }
     case 'gauntlet':
       ctx.fillStyle = INK;
-      ctx.beginPath(); ctx.roundRect(-4, -14, 32, 26, 7); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(-6, -16, 38, 30, 8); ctx.fill();
       ctx.fillStyle = '#5a6a72';
-      ctx.beginPath(); ctx.roundRect(-2, -12, 28, 22, 6); ctx.fill();
-      ctx.fillStyle = '#e8c574'; ctx.fillRect(22, -8, 7, 14);
+      ctx.beginPath(); ctx.roundRect(-3, -13, 32, 24, 6); ctx.fill();
+      ctx.fillStyle = '#e8c574'; ctx.fillRect(26, -9, 8, 16);
       ctx.fillStyle = '#8a9aa2';
-      for (let i = 0; i < 3; i += 1) ctx.fillRect(4 + i * 8, -12, 3, 22);
+      for (let i = 0; i < 3; i += 1) ctx.fillRect(4 + i * 9, -13, 4, 24);
       break;
     case 'censer': {
       const sw = Math.sin(t * 2.2) * 9 + (swing ? 16 : 0);
-      bar(ctx, 0, 0, 12 + sw, 28, 3, '#8a6a3f');
-      ball(ctx, 14 + sw, 34, 12, '#c9a227');
+      bar(ctx, 0, 0, 12 + sw, 28, 4, '#8a6a3f');
+      ball(ctx, 14 + sw, 34, 14, '#c9a227');
       ctx.fillStyle = '#ff8a3c';
-      ctx.beginPath(); ctx.arc(14 + sw, 34, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(14 + sw, 34, 6, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = 'rgba(255,138,60,0.35)';
-      ctx.beginPath(); ctx.arc(14 + sw, 34, 18, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(14 + sw, 34, 21, 0, Math.PI * 2); ctx.fill();
       break;
     }
     case 'bellpole':
       ctx.rotate(swing ? -0.9 : -0.35);
-      bar(ctx, -16, 28, 34, -48, 6, '#8a6a3f');
+      bar(ctx, -18, 32, 40, -58, 7, '#8a6a3f');
       ctx.strokeStyle = INK; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(30, -42); ctx.lineTo(38, -54); ctx.stroke();
-      ball(ctx, 40, -58, 13, '#c9a227');
+      ctx.beginPath(); ctx.moveTo(36, -52); ctx.lineTo(46, -66); ctx.stroke();
+      ball(ctx, 48, -70, 15, '#c9a227');
       ctx.fillStyle = '#8a6a1f';
-      ctx.beginPath(); ctx.arc(40, -58, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(48, -70, 7, 0, Math.PI * 2); ctx.fill();
       break;
     case 'flail': {
       const sw = Math.sin(t * 3.1) * 11 + (swing ? 20 : 0);
-      bar(ctx, 0, 0, 22 + sw, 20, 3, '#8a6a3f');
-      ball(ctx, 30 + sw, 26, 13, '#ff8a3c');
-      ball(ctx, 30 + sw, 26, 6, '#ffd76a');
+      bar(ctx, 0, 0, 22 + sw, 20, 4, '#8a6a3f');
+      ball(ctx, 30 + sw, 26, 15, '#ff8a3c');
+      ball(ctx, 30 + sw, 26, 7, '#ffd76a');
       ctx.fillStyle = 'rgba(255,138,60,0.35)';
-      ctx.beginPath(); ctx.arc(30 + sw, 26, 20, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(30 + sw, 26, 23, 0, Math.PI * 2); ctx.fill();
       break;
     }
     default: break;

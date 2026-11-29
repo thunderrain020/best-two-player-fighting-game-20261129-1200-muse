@@ -1,10 +1,10 @@
 // Anvil & Silk: Lantern Ring — a best-two-player-fighting-game entry (Node 22, standard
 // library only). The game is this directory's game/ folder: plain static files a desktop
-// browser loads offline (game/index.html and its ES modules — 55 modules under game/src/,
+// browser loads offline (game/index.html and its ES modules — 60 modules under game/src/,
 // no library, no network request), and the program hands it in. It copies game/ and
 // screenshots/ from beside this file to /output and writes /output/dossier.json, the summary
 // the judge reads, with the vendored make.fun library. The game itself: a 2D artisan-guild
-// fighter — six fighters (Sora, Kaelen, Bram, Mei-Ling, Vespera, Taro) across six arenas,
+// fighter — six fighters (Sora, Kaelen, Bram, Yan-Mei Shen, Vespera, Taro) across six arenas,
 // 20 moves with frame data, Heat tiers, relic drafts, feats, bosses, Arcade/Endless/Training
 // and Versus, seeded daily runs and three save slots. Put the 4 JPEG screenshots in
 // screenshots/ (the first by name is the cover) and run it. The build is deterministic:

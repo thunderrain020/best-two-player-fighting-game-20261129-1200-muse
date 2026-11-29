@@ -12,31 +12,34 @@ export function gradeFor(state) {
   if (s.maxCombo >= 3) return 'B';
   return 'C';
 }
-// Compact match-summary strip for the KO screenshot: medallion + key stats,
-// framed cleanly without hiding the fighters. No empty placeholder circles:
-// the medallion always carries the grade letter.
+// Post-Match Combat Ledger for the KO screenshot: grade medallion + the
+// full bout ledger (damage, max combo, counters, guard breaks, just guards,
+// punishes, throw techs, feats), framed cleanly without hiding the fighters.
 export function drawSummaryStrip(ctx, state) {
   const grade = gradeFor(state);
   const s = state.stats;
   const dmg = (s.totalDmg || 0).toLocaleString('en-US');
   ctx.fillStyle = 'rgba(8,6,12,0.78)';
-  ctx.beginPath(); ctx.roundRect(360, 132, 560, 64, 10); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(320, 118, 640, 96, 10); ctx.fill();
   ctx.strokeStyle = '#e8c574';
   ctx.lineWidth = 1.5;
   ctx.stroke();
   ctx.fillStyle = '#f2c94c';
-  ctx.beginPath(); ctx.arc(392, 164, 20, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(352, 166, 20, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#241d18';
   ctx.font = 'bold 20px Georgia, serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(grade, 392, 165);
+  ctx.fillText(grade, 352, 167);
+  ctx.fillStyle = '#f2c94c';
+  ctx.font = 'bold 11px system-ui, sans-serif';
+  ctx.fillText('POST-MATCH COMBAT LEDGER', 660, 138);
   ctx.fillStyle = '#f3ead2';
   ctx.font = 'bold 15px system-ui, sans-serif';
-  ctx.fillText(`MAX COMBO ${s.maxCombo}  ·  PUNISH ${s.punishes}  ·  JUST GUARD ${s.justGuards}  ·  ${dmg} DMG  ·  FEATS ${state.featsUnlocked.length}`, 656, 156);
-  ctx.fillStyle = '#9a8f7a';
-  ctx.font = '12px system-ui, sans-serif';
-  ctx.fillText('NEXT: REMATCH  ·  CHANGE FIGHTERS  ·  TITLE', 656, 178);
+  ctx.fillText(`DMG ${dmg}  ·  MAX COMBO ${s.maxCombo}  ·  COUNTERS ${s.counters || 0}  ·  GUARD BREAKS ${s.guardBreaks || 0}`, 660, 162);
+  ctx.fillStyle = '#f3ead2';
+  ctx.font = 'bold 15px system-ui, sans-serif';
+  ctx.fillText(`JUST GUARDS ${s.justGuards}  ·  PUNISHES ${s.punishes}  ·  THROW TECHS ${s.throwTechs}  ·  FEATS ${state.featsUnlocked.length}`, 660, 186);
 }
 export function drawResult(ctx, state) {
   const buttons = [];
@@ -66,12 +69,14 @@ export function drawResult(ctx, state) {
   const s = state.stats;
   const cells = [
     [`MAX COMBO`, `${s.maxCombo}-HIT`],
-    [`PUNISHES`, `${s.punishes}`],
+    [`COUNTERS`, `${s.counters || 0}`],
+    [`GUARD BREAKS`, `${s.guardBreaks || 0}`],
     [`JUST GUARDS`, `${s.justGuards}`],
-    [`FEATS`, `${state.featsUnlocked.length}`],
+    [`PUNISHES`, `${s.punishes}`],
+    [`THROW TECHS`, `${s.throwTechs}`],
   ];
   cells.forEach((c, i) => {
-    const x = 390 + i * 150;
+    const x = 340 + i * 100;
     ctx.fillStyle = PALETTE.muted;
     ctx.font = `11px ${FONT_BODY}`;
     ctx.textAlign = 'center';

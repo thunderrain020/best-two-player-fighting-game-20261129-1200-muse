@@ -17,8 +17,8 @@ a 3-tier Heat meter, readable frame data and a roguelite Relic Draft.
 
 ## Roster & stages
 
-6 original fighters — Sora Vance, Kaelen Oakhart, Bram Thorne, Mei-Ling
-Zhou, Vespera Ash, Taro Flint — across 6 arenas: Lantern Wharf, Porcelain
+6 original fighters — Sora Vance, Kaelen Oakhart, Bram Thorne, Yan-Mei
+Shen, Vespera Ash, Taro Flint — across 6 arenas: Lantern Wharf, Porcelain
 Kiln, Clockwork Belltower, Saffron Tea-Court, Basalt Forge, Imperial Jade
 Roof. 20 moves with distinct reach and recovery, 18 relics in 3 named sets
 (Ironwright Guild, Silkwind Footwork, Emberheart Fury) with live set
@@ -32,6 +32,34 @@ sound are procedural and original. `?shot=cover|guard|draft|ko&seed=N`
 stages a deterministic screenshot scene.
 
 ## Structure
+
+## What's new in V3
+
+- **Bigger sculpted fighters:** 210–240px tall (scale 1.40–1.56), broad
+  sculpted chest volumes with shoulder pads, thicker limbs, distinct boots,
+  bold 3px ink outlines and rim light — no more stick figures. Fighters
+  never overlap into one silhouette (95px minimum spacing in staged shots).
+- **Grounded overhead framing:** every arena now fills its upper third with
+  a timber/stone beam and hung lanterns, banners and chains anchored to it
+  (pier gantry, kiln rafters, belltower beams, forge chains) — no vast empty
+  sky, and each of the 4 screenshot arenas has its own palette and silhouette.
+- **Massive contact feedback:** white-hot 80–110px star-core impact burst
+  with gold/crimson spikes and shockwave ring at the exact contact point,
+  `HITSTOP 13f` badge, `COUNTER! +180` with `CAUGHT IN STARTUP · +20% DMG`,
+  hexagonal `GUARD BLOCKED` shield flash and `BLOCK: HIGH/LOW` stance tags.
+- **Frame Meter & Read Caller:** Training Lab shows a segmented frame meter
+  (green Startup / red Active / blue Recovery), the floor reach ruler in px,
+  `TRAINING DUMMY: GUARD HIGH`, hitbox (red) / hurtbox (green) / pushbox
+  (blue), and `WHIFF PUNISHED · 3f INTO 8f RECOVERY` read-caller telemetry.
+- **Match-up sheets & ledger:** the draft scene shows per-fighter archetype
+  and HP/SPD/RCH/PWR stats, move lists with reach and S/A/R/on-block, a
+  232px reach diagram and a 1-line matchup tip beside bold relic cards; the
+  KO finale shows `K.O.! P1 WINS · 2-1` and the full Post-Match Combat Ledger
+  (DMG · max combo · counters · guard breaks · just guards · punishes ·
+  throw techs · feats). Health bars are chip-segmented.
+- **Yan-Mei Shen:** the Porcelain Alchemist is renamed (was Mei-Ling Zhou)
+  so no name overlaps any commercial game. Sora's heavy is now
+  `Wrench Cleave · 118px`; Vespera's signature is `Long Bell Thrust · 232px`.
 
 ## What's new in V2
 
@@ -61,7 +89,7 @@ stages a deterministic screenshot scene.
 - **SUPER READY** pulses beside the Heat tier name when Heat hits the top
   tier; hit-stop sparks are white-hot cores with motion-smear weapon arcs.
 
-`game/src/` is 59 small ESM modules, each under 6,144 B and named for its
+`game/src/` is 60 small ESM modules, each under 6,144 B and named for its
 one job: `core/` (loop, state, input, audio), `data/` (fighters, moves,
 arenas, relics, sets, feats, bosses), `entities/` (fighter, hitbox,
 projectile, particle, callout), `systems/` (physics, combat, guard, heat,

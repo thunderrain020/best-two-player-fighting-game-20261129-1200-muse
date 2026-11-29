@@ -92,6 +92,33 @@ export function drawGuardArc(ctx, f) {
   const x = f.x + f.facing * 34;
   const y = f.y + 612 - 84;
   const gold = f.justGuardT > 0;
+  // Bright hexagonal GUARD BLOCKED shield flash around the guard point.
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.beginPath();
+  for (let i = 0; i < 6; i += 1) {
+    const a = (i / 6) * Math.PI * 2 - Math.PI / 2;
+    const px = Math.cos(a) * 56, py = Math.sin(a) * 56;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fillStyle = gold ? 'rgba(255,215,106,0.22)' : 'rgba(127,227,255,0.2)';
+  ctx.fill();
+  ctx.strokeStyle = gold ? '#ffd76a' : '#7fe3ff';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  ctx.beginPath();
+  for (let i = 0; i < 6; i += 1) {
+    const a = (i / 6) * Math.PI * 2 - Math.PI / 2;
+    const px = Math.cos(a) * 40, py = Math.sin(a) * 40;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.strokeStyle = '#ffffff';
+  ctx.globalAlpha = 0.7;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.restore();
   ctx.strokeStyle = gold ? '#ffd76a' : '#7fe3ff';
   ctx.globalAlpha = 0.9;
   ctx.lineWidth = 5;

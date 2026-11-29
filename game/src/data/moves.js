@@ -26,11 +26,11 @@ export const MOVES = {
 // Per-fighter tuning of the three signature specials and the super: reach,
 // damage and flavour name. Everything else comes from the universal table.
 export const SPECIALS = {
-  sora:    { SP1: { name: 'Steam Vent', reach: 118, dmg: 84 }, SP2: { name: 'Rising Anvil', reach: 76, dmg: 92 }, SP3: { name: 'Forge Rush', reach: 110, dmg: 96 }, SUPER: { name: 'Molten Verdict', reach: 175, dmg: 215 } },
+  sora:    { HP: { name: 'Wrench Cleave', reach: 118 }, SP1: { name: 'Steam Vent', reach: 118, dmg: 84 }, SP2: { name: 'Rising Anvil', reach: 76, dmg: 92 }, SP3: { name: 'Forge Rush', reach: 110, dmg: 96 }, SUPER: { name: 'Molten Verdict', reach: 175, dmg: 215 } },
   kaelen:  { SP1: { name: 'Ribbon Dart', reach: 150, dmg: 70 }, SP2: { name: 'Silk Spiral', reach: 70, dmg: 86 }, SP3: { name: 'Sash Snare', reach: 92, dmg: 88 }, SUPER: { name: 'Thousand Threads', reach: 160, dmg: 200 } },
   bram:    { SP1: { name: 'Stone Fist', reach: 96, dmg: 100 }, SP2: { name: 'Quarry Upper', reach: 72, dmg: 104 }, SP3: { name: 'Iron Clasp', reach: 58, dmg: 130 }, SUPER: { name: 'Mountain Fall', reach: 150, dmg: 240 } },
-  meiling: { SP1: { name: 'Ember Trap', reach: 132, dmg: 76, proj: true }, SP2: { name: 'Censer Arc', reach: 88, dmg: 84 }, SP3: { name: 'Talisman Bind', reach: 100, dmg: 90 }, SUPER: { name: 'Kiln Bloom', reach: 168, dmg: 208 } },
-  vespera: { SP1: { name: 'Bell Toll', reach: 165, dmg: 78, proj: true }, SP2: { name: 'Chime Rise', reach: 80, dmg: 88 }, SP3: { name: 'Peal Sweep', reach: 128, dmg: 92 }, SUPER: { name: 'Midnight Peal', reach: 185, dmg: 212 } },
+  meiling: { SP1: { name: 'Ember Trap', reach: 142, dmg: 76, proj: true }, SP2: { name: 'Censer Arc', reach: 88, dmg: 84 }, SP3: { name: 'Talisman Bind', reach: 100, dmg: 90 }, SUPER: { name: 'Kiln Bloom', reach: 168, dmg: 208 } },
+  vespera: { SP1: { name: 'Long Bell Thrust', reach: 232, dmg: 78, proj: true }, SP2: { name: 'Chime Rise', reach: 80, dmg: 88 }, SP3: { name: 'Peal Sweep', reach: 128, dmg: 92 }, SUPER: { name: 'Midnight Peal', reach: 185, dmg: 212 } },
   taro:    { SP1: { name: 'Lantern Toss', reach: 140, dmg: 72, proj: true }, SP2: { name: 'Flame Vault', reach: 74, dmg: 90 }, SP3: { name: 'Ember Cross', reach: 104, dmg: 88 }, SUPER: { name: 'Festival Blaze', reach: 170, dmg: 206 } },
 };
 export function moveFor(fighterId, moveId) {
