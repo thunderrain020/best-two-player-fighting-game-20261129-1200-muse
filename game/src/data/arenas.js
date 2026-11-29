@@ -10,7 +10,7 @@ export const ARENAS = [
   {
     id: 'wharf', name: 'Lantern Wharf', stage: 'S1',
     sky: ['#232c52', '#5a4a7d'], floor: '#4a3626', floorLine: '#6b4f33',
-    glow: '#ffb85c', accent: '#e8a94c', horizon: '#c98a4a', drift: 'embers',
+    glow: '#ffb85c', accent: '#e8a94c', horizon: '#d89a58', drift: 'embers',
     props: ['lantern', 'barge', 'crate', 'rope', 'banner'],
     desc: 'Indigo harbor night, timber pier gantry with hung lanterns and guild banners, moored barge silhouettes.',
   },
@@ -24,7 +24,7 @@ export const ARENAS = [
   {
     id: 'belltower', name: 'Clockwork Belltower', stage: 'S3',
     sky: ['#2a3048', '#55648f'], floor: '#3a3f4a', floorLine: '#5a6274',
-    glow: '#e8c574', accent: '#c9a227', horizon: '#8a94b8', drift: 'gears',
+    glow: '#e8c574', accent: '#c9a227', horizon: '#9aa6c8', drift: 'gears',
     props: ['banner', 'crate', 'lantern'],
     desc: 'Brass escapement gears, pendulum shadow, moonlit stone parapet, giant gears framing the upper corners.',
   },

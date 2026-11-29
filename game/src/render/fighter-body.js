@@ -27,7 +27,7 @@ function costume(ctx, f, t, w) {
   const x0 = -w / 2, x1 = w / 2;
   if (f.def.id === 'sora') {
     ctx.fillStyle = d.cloth;
-    ctx.beginPath(); ctx.moveTo(x0, -58); ctx.lineTo(x1 + 4, -58); ctx.lineTo(x1 + 10, -18); ctx.lineTo(x0 - 8, -14); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x0, -58); ctx.lineTo(x1 + 4, -58); ctx.lineTo(x1 + 14, -14); ctx.lineTo(x0 - 12, -12); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
     ctx.fillStyle = d.accent;
     ctx.beginPath(); ctx.arc(6, -96, 2.5, 0, Math.PI * 2); ctx.fill();
@@ -37,6 +37,8 @@ function costume(ctx, f, t, w) {
     ctx.strokeStyle = d.accent; ctx.lineWidth = 11; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(-6, -62);
     ctx.quadraticCurveTo(-34, -52 + wv, -52, -38 + wv * 1.6); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-4, -70);
+    ctx.quadraticCurveTo(-28, -64 - wv, -44, -52 - wv); ctx.stroke();
   } else if (f.def.id === 'bram') {
     ctx.fillStyle = '#3a2a1a';
     ctx.beginPath(); ctx.roundRect(x0 + 3, -108, w - 6, 66, 6); ctx.fill();
@@ -46,7 +48,7 @@ function costume(ctx, f, t, w) {
     ctx.beginPath(); ctx.arc(x1 - 4, -102, 7, 0, Math.PI * 2); ctx.fill();
   } else if (f.def.id === 'meiling') {
     ctx.fillStyle = d.cloth;
-    ctx.beginPath(); ctx.moveTo(x0, -58); ctx.lineTo(x1, -58); ctx.lineTo(x1 + 7, -4); ctx.lineTo(x0 - 7, -4); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x0, -58); ctx.lineTo(x1, -58); ctx.lineTo(x1 + 13, -4); ctx.lineTo(x0 - 13, -4); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
     ctx.fillStyle = '#f2c94c';
     ctx.save(); ctx.translate(-20, -96 + Math.sin(t * 2.4) * 3); ctx.rotate(-0.2);
@@ -55,9 +57,11 @@ function costume(ctx, f, t, w) {
     ctx.fillStyle = d.cloth;
     ctx.beginPath(); ctx.moveTo(x0 - 2, -110); ctx.lineTo(x1 + 2, -110); ctx.lineTo(x1 + 12, 0); ctx.lineTo(x0 - 12, 0); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
+    // Long split down the cloak.
+    ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(2, -106); ctx.lineTo(4, -6); ctx.stroke();
   } else if (f.def.id === 'taro') {
     ctx.fillStyle = d.cloth;
-    ctx.beginPath(); ctx.moveTo(x0 - 2, -108); ctx.lineTo(x1 + 2, -108); ctx.lineTo(x1 + 11, -28); ctx.lineTo(x0 - 11, -28); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x0 - 2, -108); ctx.lineTo(x1 + 2, -108); ctx.lineTo(x1 + 15, -28); ctx.lineTo(x0 - 15, -28); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
     ctx.fillStyle = d.accent;
     ctx.beginPath(); ctx.moveTo(-3, -106); ctx.lineTo(7, -106); ctx.lineTo(9, -34); ctx.lineTo(-5, -34); ctx.closePath(); ctx.fill();
@@ -105,7 +109,7 @@ export function drawBody(ctx, f, t, hand) {
   ctx.fillStyle = '#141210';
   ctx.beginPath(); ctx.arc(10, -126, 2.2, 0, Math.PI * 2); ctx.fill();
   headgear(ctx, f, t);
-  // Rim light on the lit (front) edge.
+  // Rim light on the lit edge.
   ctx.strokeStyle = d.accent; ctx.globalAlpha = 0.55; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.moveTo(w / 2 - 1, top + 4); ctx.lineTo(w / 2 - 1, -60); ctx.stroke();
   ctx.globalAlpha = 1;

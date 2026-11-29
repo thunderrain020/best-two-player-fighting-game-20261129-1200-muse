@@ -10,6 +10,9 @@ import { spawnCallout } from '../entities/callout.js';
 import { burstSparks, burstDust, burstRing, burstImpact } from '../entities/particle.js';
 
 export function resolveHit(state, attacker, defender, move, counter) {
+  // Live combat shows only the two edge-anchored popups (COUNTER! /
+  // JUST GUARD!); every other callout is Training Lab telemetry.
+  const lab = state.mode === 'training' || state.showReach;
   const dmg = Math.max(1, Math.round(move.dmg * attacker.mods.dmgMul * defender.mods.takenMul * (counter ? 1.25 : 1)));
   defender.hp = Math.max(0, defender.hp - dmg);
   defender.lastHitBy = move.name;
@@ -40,25 +43,24 @@ export function resolveHit(state, attacker, defender, move, counter) {
   attacker.comboDmg = continuing ? attacker.comboDmg + dmg : dmg;
   attacker.comboTimer = 90;
   state.stats.maxCombo = Math.max(state.stats.maxCombo, attacker.combo);
-  if (attacker.combo >= 2) spawnCallout(state, attacker.x, attacker.y - 170, `${attacker.combo}-HIT! · ${attacker.comboDmg} DMG`, '#f2c94c', false);
-  if (counter) {
-    spawnCallout(state, hx, hy - 40, 'COUNTER! +180', '#ff8a3c', true);
-    spawnCallout(state, hx, hy - 88, 'CAUGHT IN STARTUP · +20% DMG', '#ff8a3c', false);
-  }
+  if (lab && attacker.combo >= 2) spawnCallout(state, attacker.x, attacker.y - 170, `${attacker.combo}-HIT! · ${attacker.comboDmg} DMG`, '#f2c94c', false);
+  if (counter) spawnCallout(state, 640, 122, 'COUNTER! +180', '#ff8a3c', false);
   if (move.type === 'throw') {
-    spawnCallout(state, hx, hy - 70, 'THROW!', '#ff8a3c', true);
+    if (lab) spawnCallout(state, hx, hy - 70, 'THROW!', '#ff8a3c', true);
     burstRing(state, hx, hy, '#ff8a3c');
   }
   // Cross-up: an air attack that lands from behind — the attacker's facing
   // is stale from before the jump, so it points away from the defender.
   if (move.air && attacker.facing !== Math.sign(defender.x - attacker.x) && defender.x !== attacker.x) {
-    spawnCallout(state, hx, hy - 100, 'CROSS-UP!', '#c9a2ff', true);
+    if (lab) spawnCallout(state, hx, hy - 100, 'CROSS-UP!', '#c9a2ff', true);
     burstSparks(state, hx, hy, attacker.facing, '#c9a2ff', 10);
   }
   if (defender.prevState === 'recovery') {
     state.stats.punishes += 1;
-    spawnCallout(state, hx, hy - 70, 'PUNISH!', '#7fe3ff', false);
-    spawnCallout(state, hx, hy - 104, 'WHIFF PUNISHED · 3f INTO 8f RECOVERY', '#7fe3ff', false);
+    if (lab) {
+      spawnCallout(state, hx, hy - 70, 'PUNISH!', '#7fe3ff', false);
+      spawnCallout(state, hx, hy - 104, 'WHIFF PUNISHED · 3f INTO 8f RECOVERY', '#7fe3ff', false);
+    }
   }
   if (defender.hp <= 0) {
     defender.ko = true;
@@ -83,15 +85,15 @@ export function testAttack(state, attacker, defender) {
       setState(defender, 'hitstun');
       defender.stateT = 0;
       defender.hitstunFrames = 45;
-      spawnCallout(state, defender.x, defender.y - 170, 'GUARD BREAK!', '#e64848', true);
+      if (state.mode === 'training' || state.showReach) spawnCallout(state, defender.x, defender.y - 170, 'GUARD BREAK!', '#e64848', true);
       burstRing(state, defender.x, defender.y - 90, '#e64848');
-    } else if (res.just) spawnCallout(state, defender.x, defender.y - 170, 'JUST GUARD! +4f', '#7fe3ff', true);
-    else spawnCallout(state, defender.x, defender.y - 160, `BLOCK: ${defender.guardLow ? 'LOW' : 'HIGH'} · CHIP ${res.chip}`, '#9a8f7a', false);
+    } else if (res.just) spawnCallout(state, 640, 122, 'JUST GUARD! +4f', '#7fe3ff', false);
+    else if (state.mode === 'training' || state.showReach) spawnCallout(state, defender.x, defender.y - 160, `BLOCK: ${defender.guardLow ? 'LOW' : 'HIGH'} · CHIP ${res.chip}`, '#9a8f7a', false);
     return;
   }
   if (move.type === 'throw') {
     if (defender.state === 'startup' && defender.move === 'THROW') {
-      spawnCallout(state, defender.x, defender.y - 160, 'THROW TECH!', '#7fe3ff', true);
+      if (state.mode === 'training' || state.showReach) spawnCallout(state, defender.x, defender.y - 160, 'THROW TECH!', '#7fe3ff', true);
       state.stats.throwTechs += 1;
       setState(defender, 'idle');
       setState(attacker, 'idle');

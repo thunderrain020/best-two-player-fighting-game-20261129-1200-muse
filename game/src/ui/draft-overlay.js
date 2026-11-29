@@ -1,13 +1,12 @@
-// Pick-1-of-3 Relic Draft: three set-coloured cards. In a real draft the
-// full modal dims the arena; in the compact shot layout (state.draftCompact)
-// the fighters stay 100% visible — archetype / stats / move-range panels sit
-// at the sides, and compact relic cards tuck along the bottom margin.
-// Reroll costs 1.
+// Pick-1-of-3 Relic Draft: three set-coloured cards. In the compact shot
+// layout (state.draftCompact) the fighters stay 100% visible — match-up
+// panels sit at the sides, relic cards tuck along the bottom margin.
 import { FIELD } from '../core/config.js';
 import { PALETTE, FONT_DISPLAY, FONT_BODY, FONT_NUM } from '../data/palette.js';
 import { SET_BY_ID } from '../data/sets.js';
 import { moveFor } from '../data/moves.js';
 import { textCentered } from './pills.js';
+import { drawRosterStrip } from './roster-strip.js';
 
 function statBar(ctx, x, y, label, v) {
   ctx.fillStyle = '#9a8f7a';
@@ -43,13 +42,13 @@ function fighterPanel(ctx, x, y, f) {
   statBar(ctx, x + 12, y + 102, 'SPD', s.spd);
   statBar(ctx, x + 12, y + 120, 'RCH', s.rch);
   statBar(ctx, x + 12, y + 138, 'PWR', s.pwr);
-  // Signature moves with range and frame data (startup/active/recovery/on-block).
+  // Signature moves: range in m, startup/active/recovery/on-block.
   ctx.fillStyle = '#9a8f7a';
   ctx.font = `10px ${FONT_NUM}`;
   const moves = ['SP1', 'SP2', 'SP3'].map((id) => moveFor(d.id, id));
   moves.forEach((m, i) => {
     if (!m) return;
-    ctx.fillText(`${m.name} · ${m.reach}px · S${m.startup} A${m.active} R${m.recovery} · ${-m.bstun} OB`, x + 12, y + 162 + i * 14);
+    ctx.fillText(`${m.name} · ${(m.reach / 96).toFixed(1)}m · S${m.startup} A${m.active} R${m.recovery} · ${-m.bstun} OB`, x + 12, y + 162 + i * 14);
   });
 }
 function drawCompactDraft(ctx, state) {
@@ -57,13 +56,15 @@ function drawCompactDraft(ctx, state) {
   // Side match-up panels — never over the centre fighting lane.
   fighterPanel(ctx, 16, 118, state.p1);
   fighterPanel(ctx, 996, 118, state.p2);
-  // Slim top-centre clash label.
+  // 6-fighter roster strip + match-up tip across the top, clear of the lane.
+  drawRosterStrip(ctx, state);
+  // Label above the relic cards.
   ctx.fillStyle = 'rgba(8,6,12,0.78)';
-  ctx.beginPath(); ctx.roundRect(440, 118, 400, 34, 8); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(440, 528, 400, 28, 8); ctx.fill();
   ctx.strokeStyle = PALETTE.brass;
   ctx.lineWidth = 1.5;
   ctx.stroke();
-  textCentered(ctx, 'SPECIAL CLASH · PICK 1 OF 3', 640, 136, `bold 13px ${FONT_BODY}`, '#f2c94c');
+  textCentered(ctx, 'PICK 1 OF 3 · RELIC DRAFT', 640, 543, `bold 13px ${FONT_BODY}`, '#f2c94c');
   // Compact relic cards along the bottom margin, below the fighters' feet.
   const choices = state.draftChoices || state.draft.choices || [];
   choices.forEach((r, i) => {

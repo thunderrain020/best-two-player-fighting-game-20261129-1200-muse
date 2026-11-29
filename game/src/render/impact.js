@@ -5,6 +5,9 @@
 export function drawImpactBurst(ctx, state) {
   const imp = state.lastImpact;
   if (!imp || state.hitstop <= 0) return;
+  // The HITSTOP frame badge is lab telemetry: live combat keeps only the
+  // burst itself, free of debug text.
+  const lab = state.mode === 'training' || state.showReach;
   const { x, y, dir } = imp;
   const g = ctx.createRadialGradient(x, y, 2, x, y, 56);
   g.addColorStop(0, '#ffffff');
@@ -32,7 +35,8 @@ export function drawImpactBurst(ctx, state) {
   ctx.lineWidth = 5;
   ctx.beginPath(); ctx.arc(x, y, 46 + (13 - state.hitstop) * 3, 0, Math.PI * 2); ctx.stroke();
   ctx.globalAlpha = 1;
-  // HITSTOP frame badge under the burst.
+  if (!lab) return;
+  // HITSTOP frame badge under the burst (Training Lab only).
   ctx.fillStyle = 'rgba(8,6,12,0.85)';
   ctx.beginPath(); ctx.roundRect(x - 52, y + 66, 104, 24, 6); ctx.fill();
   ctx.strokeStyle = '#e8c574';

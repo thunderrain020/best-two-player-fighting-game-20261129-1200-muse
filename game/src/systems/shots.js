@@ -57,10 +57,11 @@ export function stageShot(name, state) {
   if (name === 'guard') {
     stageMatch(state, 'bram', 'meiling', 'kiln', 6);
     state.p1.hp = 820; state.p2.hp = 790;
-    state.p1.x = 560; state.p2.x = 682;
+    state.p1.x = 680; state.p2.x = 802;
     state.p1.facing = 1; state.p2.facing = -1;
     state.timerFrames = 69 * 60;
-    startMove(state.p2, 'SP1', state);
+    state.p2.heat = 100; // SUPER needs 67 heat; 168px = 1.8m.
+    startMove(state.p2, 'SUPER', state);
     setState(state.p2, 'active'); state.p2.moveT = 1;
     state.p1.guard = true; state.p1.justGuardT = 4;
     state.p1.heat = 40; state.p2.heat = 28;
@@ -69,8 +70,11 @@ export function stageShot(name, state) {
     state.trainingDummy = 'GUARD HIGH';
     state.p1.move = null; state.p1.moveDef = null;
     const ax = state.p1.x, ay = 612 + state.p1.y;
-    spawnCallout(state, ax - 40, ay - 230, 'JUST GUARD! +4f', '#7fe3ff', true);
-    burstSparks(state, ax - 20, ay - 90, 1, '#7fe3ff', 10);
+    // Lab-only HITSTOP badge (showReach gates it on).
+    state.hitstop = 13;
+    state.lastImpact = { x: ax + 20, y: ay - 90, dir: -1, counter: false };
+    spawnCallout(state, 640, 122, 'JUST GUARD! +4f', '#7fe3ff', false);
+    burstSparks(state, ax + 20, ay - 90, 1, '#7fe3ff', 10);
     return { screen: 'play' };
   }
   if (name === 'draft') {
@@ -90,7 +94,6 @@ export function stageShot(name, state) {
     state.showDraft = true;
     state.draftCompact = true;
     state.showReachArc = true;
-    spawnCallout(state, 640, 205, 'TIP: BAIT THE 232px BELL, DASH-PUNISH -12f', '#7fe3ff', false);
     burstSparks(state, 640, 400, 1, '#ffd76a', 14);
     burstSparks(state, 640, 400, -1, '#ff8a3c', 12);
     return { screen: 'play' };
@@ -134,10 +137,8 @@ export function stageShot(name, state) {
   state.hitstop = 13;
   const ax = state.p1.x, bx = state.p2.x, ay = 612 + state.p1.y, by = 612 + state.p2.y;
   state.lastImpact = { x: bx - 20, y: by - 90, dir: 1, counter: true };
-  spawnCallout(state, bx + 220, by - 170, 'COUNTER! +180', '#ff8a3c', true);
-  spawnCallout(state, bx + 220, by - 120, 'CAUGHT IN STARTUP · +20% DMG', '#ff8a3c', false);
-  spawnCallout(state, ax - 60, ay - 90, '5-HIT! · 184 DMG', '#f2c94c', false);
-  spawnCallout(state, ax, ay - 264, 'WRENCH CLEAVE · REACH 118px', '#ffd76a', false);
+  // Clean combat: ONE small edge-anchored counter popup only.
+  spawnCallout(state, 640, 122, 'COUNTER! +180', '#ff8a3c', false);
   burstSparks(state, bx - 20, by - 90, 1, '#ffd76a', 14);
   return { screen: 'play' };
 }
