@@ -1,0 +1,98 @@
+// Match result: winner banner, grade medallion, compact summary strip
+// (feats, punish / block stats, max combo) and the next-step buttons. In
+// Arcade the route fork appears: [Q] Safe / [E] Risky bounty bout.
+import { FIELD } from '../core/config.js';
+import { PALETTE, FONT_DISPLAY, FONT_BODY, FONT_NUM } from '../data/palette.js';
+import { textCentered } from './pills.js';
+import { drawRoadmap } from './roadmap.js';
+export function gradeFor(state) {
+  const s = state.stats;
+  if (s.perfectRound || s.maxCombo >= 8) return 'S';
+  if (s.maxCombo >= 5 || s.punishes >= 2) return 'A';
+  if (s.maxCombo >= 3) return 'B';
+  return 'C';
+}
+// Compact match-summary strip for the KO screenshot: medallion + key stats,
+// framed cleanly without hiding the fighters.
+export function drawSummaryStrip(ctx, state) {
+  const grade = gradeFor(state);
+  const s = state.stats;
+  ctx.fillStyle = 'rgba(8,6,12,0.78)';
+  ctx.beginPath(); ctx.roundRect(440, 132, 400, 64, 10); ctx.fill();
+  ctx.strokeStyle = '#e8c574';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.fillStyle = '#f2c94c';
+  ctx.beginPath(); ctx.arc(472, 164, 20, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#241d18';
+  ctx.font = 'bold 20px Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(grade, 472, 165);
+  ctx.fillStyle = '#f3ead2';
+  ctx.font = 'bold 15px system-ui, sans-serif';
+  ctx.fillText(`MAX COMBO ${s.maxCombo}  ·  PUNISH ${s.punishes}  ·  FEATS ${state.featsUnlocked.length}`, 640, 156);
+  ctx.fillStyle = '#9a8f7a';
+  ctx.font = '12px system-ui, sans-serif';
+  ctx.fillText('NEXT: REMATCH  ·  CHANGE FIGHTERS  ·  TITLE', 640, 178);
+}
+export function drawResult(ctx, state) {
+  const buttons = [];
+  const winner = state.winner || (state.p1.wins > state.p2.wins ? state.p1 : state.p2);
+  ctx.fillStyle = 'rgba(8,6,12,0.6)';
+  ctx.fillRect(0, 0, FIELD.width, FIELD.height);
+  const grade = gradeFor(state);
+  ctx.fillStyle = '#f2c94c';
+  ctx.beginPath(); ctx.arc(640, 150, 44, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#8a6a3f';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.fillStyle = '#241d18';
+  ctx.font = `bold 44px ${FONT_DISPLAY}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(grade, 640, 152);
+  textCentered(ctx, 'GRADE', 640, 208, `bold 12px ${FONT_BODY}`, PALETTE.muted);
+  textCentered(ctx, `${winner.def.name} WINS THE MATCH`, 640, 260, `bold 40px ${FONT_DISPLAY}`, '#f3ead2');
+  textCentered(ctx, `${state.p1.wins} — ${state.p2.wins}  ·  ${state.arena.name}`, 640, 306, `16px ${FONT_BODY}`, PALETTE.muted);
+  // Summary strip.
+  ctx.fillStyle = 'rgba(8,6,12,0.78)';
+  ctx.beginPath(); ctx.roundRect(340, 340, 600, 96, 12); ctx.fill();
+  ctx.strokeStyle = PALETTE.brass;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  const s = state.stats;
+  const cells = [
+    [`MAX COMBO`, `${s.maxCombo}-HIT`],
+    [`PUNISHES`, `${s.punishes}`],
+    [`JUST GUARDS`, `${s.justGuards}`],
+    [`FEATS`, `${state.featsUnlocked.length}`],
+  ];
+  cells.forEach((c, i) => {
+    const x = 390 + i * 150;
+    ctx.fillStyle = PALETTE.muted;
+    ctx.font = `11px ${FONT_BODY}`;
+    ctx.textAlign = 'center';
+    ctx.fillText(c[0], x + 50, 368);
+    ctx.fillStyle = '#f3ead2';
+    ctx.font = `bold 22px ${FONT_NUM}`;
+    ctx.fillText(c[1], x + 50, 398);
+  });
+  drawRoadmap(ctx, state, 340, 480, 600);
+  // Buttons.
+  const labels = state.mode === 'arcade'
+    ? [['rematch', 'REMATCH'], ['route-safe', '[Q] SAFE ROUTE'], ['route-risky', '[E] RISKY BOUNTY'], ['title', 'TITLE']]
+    : [['rematch', 'REMATCH'], ['change', 'CHANGE FIGHTERS'], ['title', 'TITLE']];
+  labels.forEach((l, i) => {
+    const x = 340 + i * (600 / labels.length) + 8;
+    const w = 600 / labels.length - 16;
+    ctx.fillStyle = i === 0 ? '#b3272e' : 'rgba(8,6,12,0.78)';
+    ctx.beginPath(); ctx.roundRect(x, 540, w, 48, 8); ctx.fill();
+    ctx.strokeStyle = PALETTE.brass;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    textCentered(ctx, l[1], x + w / 2, 565, `bold 14px ${FONT_BODY}`, '#f3ead2');
+    buttons.push({ x, y: 540, w, h: 48, action: l[0] });
+  });
+  return buttons;
+}
