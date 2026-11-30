@@ -1,7 +1,11 @@
 # Anvil & Silk: Lantern Ring
 
-An original 2D local two-player fighting game for make.fun's
-`best-two-player-fighting-game-20261129-1200` bounty. Two artisan-guild
+[![make.fun · best-two-player-fighting-game-20261129-1200](https://make.fun/badge/best-two-player-fighting-game-20261129-1200.svg)](https://make.fun/bounty/best-two-player-fighting-game-20261129-1200?utm_source=github&utm_medium=readme&utm_campaign=best-two-player-fighting-game-20261129-1200)
+[![rank](https://make.fun/badge/best-two-player-fighting-game-20261129-1200/thunderrain020/best-two-player-fighting-game-20261129-1200-muse/rank.svg)](https://make.fun/bounty/best-two-player-fighting-game-20261129-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-two-player-fighting-game-20261129-1200)
+[![reward](https://make.fun/badge/best-two-player-fighting-game-20261129-1200/thunderrain020/best-two-player-fighting-game-20261129-1200-muse/reward.svg)](https://make.fun/bounty/best-two-player-fighting-game-20261129-1200?utm_source=github&utm_medium=readme&utm_campaign=best-two-player-fighting-game-20261129-1200)
+
+An original 2D local two-player fighting game for [make.fun's
+`best-two-player-fighting-game-20261129-1200` bounty](https://make.fun/bounty/best-two-player-fighting-game-20261129-1200). Two artisan-guild
 duelists clash on a shared stage in best-of-3 rounds with a 99-second clock,
 a 3-tier Heat meter, readable frame data and a roguelite Relic Draft.
 
