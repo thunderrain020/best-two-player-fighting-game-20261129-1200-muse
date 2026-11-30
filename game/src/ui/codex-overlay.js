@@ -19,7 +19,7 @@ export function drawCodex(ctx, state) {
   ctx.fillText('START', 430, 116);
   ctx.fillText('ACTIVE', 520, 116);
   ctx.fillText('RECOV', 610, 116);
-  ctx.fillText('REACH', 700, 116);
+  ctx.fillText('REACH m', 700, 116);
   ctx.fillText('DMG', 790, 116);
   ctx.fillText('TYPE', 870, 116);
   ctx.fillText('FIGHTER SPECIAL', 980, 116);
@@ -36,7 +36,7 @@ export function drawCodex(ctx, state) {
     ctx.fillText(String(m.startup), 430, y);
     ctx.fillText(String(m.active), 520, y);
     ctx.fillText(String(m.recovery), 610, y);
-    ctx.fillText(String(m.reach), 700, y);
+    ctx.fillText((m.reach / 96).toFixed(1), 700, y);
     ctx.fillText(String(m.dmg), 790, y);
     ctx.fillText(m.type, 870, y);
     ctx.font = `12px ${FONT_BODY}`;

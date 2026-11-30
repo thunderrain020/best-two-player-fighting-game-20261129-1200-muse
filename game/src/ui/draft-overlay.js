@@ -1,13 +1,11 @@
-// Pick-1-of-3 Relic Draft: three set-coloured cards. In a real draft the
-// full modal dims the arena; in the compact shot layout (state.draftCompact)
-// the fighters stay 100% visible — archetype / stats / move-range panels sit
-// at the sides, and compact relic cards tuck along the bottom margin.
-// Reroll costs 1.
+// Pick-1-of-3 Relic Draft. Compact layout (state.draftCompact) keeps the
+// fighters 100% visible — panels at the sides, cards along the bottom.
 import { FIELD } from '../core/config.js';
 import { PALETTE, FONT_DISPLAY, FONT_BODY, FONT_NUM } from '../data/palette.js';
 import { SET_BY_ID } from '../data/sets.js';
 import { moveFor } from '../data/moves.js';
 import { textCentered } from './pills.js';
+import { drawRosterStrip } from './roster-strip.js';
 
 function statBar(ctx, x, y, label, v) {
   ctx.fillStyle = '#9a8f7a';
@@ -45,11 +43,11 @@ function fighterPanel(ctx, x, y, f) {
   statBar(ctx, x + 12, y + 138, 'PWR', s.pwr);
   // Signature moves with range and frame data (startup/active/recovery/on-block).
   ctx.fillStyle = '#9a8f7a';
-  ctx.font = `10px ${FONT_NUM}`;
+  ctx.font = `9px ${FONT_NUM}`;
   const moves = ['SP1', 'SP2', 'SP3'].map((id) => moveFor(d.id, id));
   moves.forEach((m, i) => {
     if (!m) return;
-    ctx.fillText(`${m.name} · ${m.reach}px · S${m.startup} A${m.active} R${m.recovery} · ${-m.bstun} OB`, x + 12, y + 162 + i * 14);
+    ctx.fillText(`${m.name} · ${(m.reach / 96).toFixed(1)}m · S${m.startup} A${m.active} R${m.recovery} · ${-m.bstun}`, x + 12, y + 162 + i * 14);
   });
 }
 function drawCompactDraft(ctx, state) {
@@ -57,31 +55,26 @@ function drawCompactDraft(ctx, state) {
   // Side match-up panels — never over the centre fighting lane.
   fighterPanel(ctx, 16, 118, state.p1);
   fighterPanel(ctx, 996, 118, state.p2);
-  // Slim top-centre clash label.
-  ctx.fillStyle = 'rgba(8,6,12,0.78)';
-  ctx.beginPath(); ctx.roundRect(440, 118, 400, 34, 8); ctx.fill();
-  ctx.strokeStyle = PALETTE.brass;
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-  textCentered(ctx, 'SPECIAL CLASH · PICK 1 OF 3', 640, 136, `bold 13px ${FONT_BODY}`, '#f2c94c');
-  // Compact relic cards along the bottom margin, below the fighters' feet.
+  // Six-fighter roster strip + arena pills (top centre, y=90..146).
+  drawRosterStrip(ctx, state);
+  // Compact relic cards along the bottom margin, below the fighters' feet
+  // (feet at screen y~600, cards y=606..678, control bar at 682).
   const choices = state.draftChoices || state.draft.choices || [];
   choices.forEach((r, i) => {
     const x = 350 + i * 200;
-    const y = 566;
+    const y = 606;
     const set = SET_BY_ID[r.set];
     ctx.fillStyle = 'rgba(8,6,12,0.8)';
-    ctx.beginPath(); ctx.roundRect(x, y, 180, 94, 10); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(x, y, 180, 72, 10); ctx.fill();
     ctx.strokeStyle = set.color;
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.fillStyle = set.color;
-    ctx.beginPath(); ctx.roundRect(x + 10, y + 8, 160, 22, 5); ctx.fill();
-    textCentered(ctx, set.name.toUpperCase(), x + 90, y + 20, `bold 11px ${FONT_BODY}`, '#241d18');
-    textCentered(ctx, r.name, x + 90, y + 48, `bold 16px ${FONT_DISPLAY}`, '#f3ead2');
-    textCentered(ctx, r.rarity, x + 90, y + 68, `bold 11px ${FONT_BODY}`, r.rarity === 'Mythic' ? '#f2c94c' : r.rarity === 'Rare' ? '#7fe3ff' : '#9a8f7a');
-    textCentered(ctx, set.focus, x + 90, y + 84, `10px ${FONT_BODY}`, PALETTE.muted);
-    buttons.push({ x, y, w: 180, h: 94, action: `draft:${i}` });
+    ctx.beginPath(); ctx.roundRect(x + 10, y + 5, 160, 20, 5); ctx.fill();
+    textCentered(ctx, set.name.toUpperCase(), x + 90, y + 16, `bold 11px ${FONT_BODY}`, '#241d18');
+    textCentered(ctx, r.name, x + 90, y + 41, `bold 15px ${FONT_DISPLAY}`, '#f3ead2');
+    textCentered(ctx, r.rarity, x + 90, y + 60, `bold 11px ${FONT_BODY}`, r.rarity === 'Mythic' ? '#f2c94c' : r.rarity === 'Rare' ? '#7fe3ff' : '#9a8f7a');
+    buttons.push({ x, y, w: 180, h: 72, action: `draft:${i}` });
   });
   return buttons;
 }

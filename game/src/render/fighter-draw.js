@@ -46,7 +46,7 @@ export function drawFighter(ctx, f, t) {
   if (f.flash > 0) {
     ctx.globalAlpha = 0.65;
     ctx.fillStyle = '#ffffff';
-    ctx.beginPath(); ctx.roundRect(-w / 2 - 3, -118, w + 6, 62, 10); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(-w / 2 - 3, -140, w + 6, 84, 10); ctx.fill();
     ctx.beginPath(); ctx.arc(4, -126, 14, 0, Math.PI * 2); ctx.fill();
     ctx.globalAlpha = 1;
   }

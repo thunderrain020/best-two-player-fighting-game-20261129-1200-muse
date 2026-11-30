@@ -4,7 +4,7 @@
 // 0,0 before the caller scales), lying head-first to the left.
 const INK = '#0d0a10';
 function seg(ctx, x1, y1, x2, y2, w, color) {
-  ctx.strokeStyle = INK; ctx.lineWidth = w + 5; ctx.lineCap = 'round';
+  ctx.strokeStyle = INK; ctx.lineWidth = w + 7; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
   ctx.strokeStyle = color; ctx.lineWidth = w;
   ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
@@ -29,7 +29,7 @@ export function drawKO(ctx, f, t) {
   // Torso lying flat, head turned aside.
   ctx.fillStyle = d.cloth;
   ctx.beginPath(); ctx.roundRect(-58, -26, 66, 26, 10); ctx.fill();
-  ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.strokeStyle = INK; ctx.lineWidth = 3.5; ctx.stroke();
   ctx.fillStyle = d.accent; ctx.fillRect(-52, -14, 54, 6);
   // Arms: one flung out, one folded across the chest.
   seg(ctx, -50, -18, -72, -30, 9, d.skin);
@@ -39,7 +39,7 @@ export function drawKO(ctx, f, t) {
   // Head, face up, eyes closed.
   ctx.fillStyle = d.skin;
   ctx.beginPath(); ctx.arc(-66, -18, 13, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.strokeStyle = INK; ctx.lineWidth = 3.5; ctx.stroke();
   ctx.strokeStyle = '#141210'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(-62, -20); ctx.lineTo(-58, -20); ctx.stroke();
   // Dropped headgear / weapon beside the body.
@@ -65,7 +65,7 @@ export function drawKO(ctx, f, t) {
     ctx.beginPath(); ctx.moveTo(-104, -6); ctx.lineTo(-80, -6); ctx.lineTo(-92, -16); ctx.closePath(); ctx.fill();
   }
   // Rim light along the torso's upper edge.
-  ctx.strokeStyle = d.accent; ctx.globalAlpha = 0.55; ctx.lineWidth = 2.5;
+  ctx.strokeStyle = d.accent; ctx.globalAlpha = 0.55; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(-56, -25); ctx.lineTo(6, -25); ctx.stroke();
   ctx.globalAlpha = 1;
 }

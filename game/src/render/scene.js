@@ -8,8 +8,9 @@ import { drawFighter } from './fighter-draw.js';
 import { drawParticles, drawCallouts, drawGuardArc, drawHitFlash, drawProjectiles, drawWeaponArc } from './fx-draw.js';
 import { drawImpactBurst } from './impact.js';
 import { drawReachArc, drawFrameStrip, drawHitboxes, drawReachRuler } from './telegraph.js';
+import { drawCoverStrip } from './cover-strip.js';
 import { drawLighting } from './lighting.js';
-import { cameraOffset, zoomFor } from './camera.js';
+import { cameraOffset, zoomFor, focusY } from './camera.js';
 import { drawHUD } from '../ui/hud.js';
 import { drawControlBar } from '../ui/control-bar.js';
 import { drawTitle } from '../ui/title-overlay.js';
@@ -26,7 +27,7 @@ export function renderScene(ctx, state, overlay) {
   ctx.save();
   ctx.translate(640 + off.x, 360 + off.y);
   ctx.scale(zoom, zoom);
-  ctx.translate(-640, -360);
+  ctx.translate(-640, -focusY(state));
   drawBackdrop(ctx, state.arena, state.frame / 60);
   drawProps(ctx, state.arena, state.props, state.frame / 60, 0);
   drawReachRuler(ctx, state, state.p1);
@@ -53,6 +54,7 @@ export function renderScene(ctx, state, overlay) {
   if (['play', 'draft', 'paused', 'result'].includes(state.screen)) {
     drawHUD(ctx, state);
     drawFrameStrip(ctx, state);
+    if (state.coverStrip) drawCoverStrip(ctx, state);
     drawControlBar(ctx, state);
   }
   if (state.showResultStrip) drawSummaryStrip(ctx, state);
