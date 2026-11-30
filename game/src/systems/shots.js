@@ -56,7 +56,7 @@ export function stageShot(name, state) {
   if (name === 'guard') {
     stageMatch(state, 'bram', 'meiling', 'kiln', 6);
     state.p1.hp = 820; state.p2.hp = 790;
-    state.p1.x = 560; state.p2.x = 682;
+    state.p1.x = 520; state.p2.x = 700;
     state.p1.facing = 1; state.p2.facing = -1;
     state.timerFrames = 69 * 60;
     startMove(state.p2, 'SP1', state);
@@ -67,18 +67,19 @@ export function stageShot(name, state) {
     state.showReach = true;
     state.trainingDummy = 'GUARD HIGH';
     state.p1.move = null; state.p1.moveDef = null;
-    const ax = state.p1.x, ay = 612 + state.p1.y;
-    spawnCallout(state, 640, 232, 'JUST GUARD! +4f', '#7fe3ff', true);
-    burstSparks(state, ax - 20, ay - 90, 1, '#7fe3ff', 10);
+    // One callout line (screen 130); spark at chest height, midpoint.
+    spawnCallout(state, 640, 176, 'JUST GUARD! +4f', '#7fe3ff', true, 34);
+    burstSparks(state, 610, 442, 1, '#7fe3ff', 10);
     return { screen: 'play' };
   }
   if (name === 'draft') {
     stageMatch(state, 'vespera', 'taro', 'belltower', 7);
     state.p1.hp = 640; state.p2.hp = 700;
-    state.p1.x = 560; state.p2.x = 720;
+    state.p1.x = 500; state.p2.x = 760;
     state.p1.facing = 1; state.p2.facing = -1;
-    state.p1.y = -130; state.p2.y = -130;
-    state.p1.onGround = false; state.p2.onGround = false;
+    // On the ground (feet at screen 645); default camFocus kept.
+    state.p1.y = state.p2.y = 0;
+    state.p1.onGround = state.p2.onGround = true;
     state.timerFrames = 57 * 60;
     startMove(state.p1, 'SP1', state);
     startMove(state.p2, 'SP3', state);
@@ -89,17 +90,18 @@ export function stageShot(name, state) {
     state.showDraft = true;
     state.draftCompact = true;
     state.showReachArc = true;
-    state.camFocus = 360;
     state.hideReachLabels = true;
-    state.mixupTip = 'BAIT THE 2.4m BELL, DASH-PUNISH -12f';
-    burstSparks(state, 640, 400, 1, '#ffd76a', 14);
-    burstSparks(state, 640, 400, -1, '#ff8a3c', 12);
+    // Vespera's 2.4m bellpole held level so the staff stays below the
+    // roster cards.
+    state.p1.poleLevel = true;
+    burstSparks(state, 630, 442, 1, '#ffd76a', 14);
+    burstSparks(state, 630, 442, -1, '#ff8a3c', 12);
     return { screen: 'play' };
   }
   if (name === 'ko') {
     stageMatch(state, 'sora', 'kaelen', 'forge', 9);
     state.p1.hp = 420; state.p2.hp = 0;
-    state.p1.x = 560; state.p2.x = 700;
+    state.p1.x = 520; state.p2.x = 720;
     state.p1.facing = 1; state.p2.facing = -1;
     const st = state.stats;
     st.maxCombo = 9; st.punishes = 3;
@@ -117,13 +119,14 @@ export function stageShot(name, state) {
     state.phaseT = 40;
     state.slowmo = 20;
     state.showResultStrip = true;
-    state.camFocus = 360;
+    // camFocus 344: floor 676, ledger clears Sora's hat.
+    state.camFocus = 344;
     burstSparks(state, state.p2.x, 612 - 80, -1, '#ffd76a', 16);
     return { screen: 'play' };
   }
   stageMatch(state, 'sora', 'kaelen', 'wharf', 8);
   state.p1.hp = 780; state.p2.hp = 540;
-  state.p1.x = 545; state.p2.x = 668;
+  state.p1.x = 520; state.p2.x = 720;
   state.p1.facing = 1; state.p2.facing = -1;
   state.p1.y = state.p2.y = 0;
   state.p1.onGround = state.p2.onGround = true;
@@ -134,13 +137,10 @@ export function stageShot(name, state) {
   state.p1.combo = 5; state.p1.comboTimer = 90; state.p1.comboDmg = 184;
   state.p1.heat = 55; state.p2.heat = 30;
   state.hitstop = 13;
-  const bx = state.p2.x, by = 612 + state.p2.y;
-  state.lastImpact = { x: bx - 20, y: by - 90, dir: 1, counter: true };
-  spawnCallout(state, 640, 232, 'COUNTER! +180', '#ff8a3c', true);
-  spawnCallout(state, 640, 262, 'CAUGHT IN STARTUP · +20% DMG', '#ff8a3c', false);
-  spawnCallout(state, 640, 292, 'HITSTOP 13f · 6f BUFFER', '#ffd76a', false);
-  spawnCallout(state, 640, 322, '5-HIT! · 184 DMG', '#f2c94c', false);
+  // Chest-height impact; one callout line; HITSTOP lives in the pill.
+  state.lastImpact = { x: state.p2.x - 60, y: 412, dir: 1, counter: true };
+  spawnCallout(state, 640, 176, 'COUNTER! +180 · CAUGHT IN STARTUP +20% DMG', '#ff8a3c', true, 34);
   state.coverStrip = true;
-  burstSparks(state, bx - 20, by - 90, 1, '#ffd76a', 14);
+  burstSparks(state, (state.p1.x + state.p2.x) / 2, 442, 1, '#ffd76a', 14);
   return { screen: 'play' };
 }

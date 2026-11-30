@@ -55,7 +55,7 @@ export function drawCallouts(ctx, state) {
   for (const c of state.callouts) {
     const a = Math.min(1, c.life / 18);
     ctx.globalAlpha = a;
-    ctx.font = `bold ${c.big ? 44 : 28}px ${FONT_DISPLAY}`;
+    ctx.font = `bold ${c.size || (c.big ? 40 : 28)}px ${FONT_DISPLAY}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.lineWidth = 6;

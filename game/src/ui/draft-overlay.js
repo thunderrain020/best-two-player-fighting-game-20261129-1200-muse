@@ -1,7 +1,7 @@
 // Pick-1-of-3 Relic Draft. Compact layout (state.draftCompact) keeps the
 // fighters 100% visible — panels at the sides, cards along the bottom.
 import { FIELD } from '../core/config.js';
-import { PALETTE, FONT_DISPLAY, FONT_BODY, FONT_NUM } from '../data/palette.js';
+import { PALETTE, FONT_DISPLAY, FONT_BODY } from '../data/palette.js';
 import { SET_BY_ID } from '../data/sets.js';
 import { moveFor } from '../data/moves.js';
 import { textCentered } from './pills.js';
@@ -21,7 +21,7 @@ function statBar(ctx, x, y, label, v) {
 function fighterPanel(ctx, x, y, f) {
   const d = f.def;
   ctx.fillStyle = 'rgba(8,6,12,0.78)';
-  ctx.beginPath(); ctx.roundRect(x, y, 268, 196, 10); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(x, y, 268, 204, 10); ctx.fill();
   ctx.strokeStyle = d.accent;
   ctx.lineWidth = 1.5;
   ctx.stroke();
@@ -41,9 +41,10 @@ function fighterPanel(ctx, x, y, f) {
   statBar(ctx, x + 12, y + 102, 'SPD', s.spd);
   statBar(ctx, x + 12, y + 120, 'RCH', s.rch);
   statBar(ctx, x + 12, y + 138, 'PWR', s.pwr);
-  // Signature moves with range and frame data (startup/active/recovery/on-block).
+  // Signature moves + frame data. 11px proportional: the longest
+  // line is 42 chars; it overflows 244px in mono.
   ctx.fillStyle = '#9a8f7a';
-  ctx.font = `9px ${FONT_NUM}`;
+  ctx.font = `11px ${FONT_BODY}`;
   const moves = ['SP1', 'SP2', 'SP3'].map((id) => moveFor(d.id, id));
   moves.forEach((m, i) => {
     if (!m) return;
@@ -52,9 +53,10 @@ function fighterPanel(ctx, x, y, f) {
 }
 function drawCompactDraft(ctx, state) {
   const buttons = [];
-  // Side match-up panels — never over the centre fighting lane.
-  fighterPanel(ctx, 16, 118, state.p1);
-  fighterPanel(ctx, 996, 118, state.p2);
+  // Side panels moved to y=224 so the six roster cards (y=100..212)
+  // do not overlap them; still beside the fighters, never over the lane.
+  fighterPanel(ctx, 16, 224, state.p1);
+  fighterPanel(ctx, 996, 224, state.p2);
   // Six-fighter roster strip (top centre) + the pick pill above the cards.
   drawRosterStrip(ctx, state);
   ctx.fillStyle = 'rgba(8,6,12,0.78)';

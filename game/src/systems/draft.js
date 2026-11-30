@@ -4,8 +4,22 @@ import { RELICS } from '../data/relics.js';
 import { shuffle } from '../core/rng.js';
 import { setBonusText } from '../data/sets.js';
 export function rollDraft(rng, ownedIds, n) {
-  const pool = shuffle(rng, RELICS.filter((r) => !ownedIds.includes(r.id)));
-  return pool.slice(0, n || 3);
+  // One relic from each of the 3 sets, so the 3 draft cards never repeat
+  // a guild label (the old shuffle-then-slice could offer two Silkwind
+  // cards, e.g. Feather Step + Dancer Sash, with the same label twice).
+  const bySet = {};
+  for (const r of RELICS) {
+    if (ownedIds.includes(r.id)) continue;
+    (bySet[r.set] = bySet[r.set] || []).push(r);
+  }
+  const sets = shuffle(rng, Object.keys(bySet));
+  const picks = [];
+  for (const s of sets) {
+    if (picks.length >= (n || 3)) break;
+    const pool = shuffle(rng, bySet[s]);
+    if (pool.length) picks.push(pool[0]);
+  }
+  return picks;
 }
 export function applyRelicTo(state, side, relic) {
   const f = side === 0 ? state.p1 : state.p2;

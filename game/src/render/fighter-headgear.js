@@ -11,7 +11,7 @@ export function headgear(ctx, f, t) {
   } else if (d.gear === 'hood') {
     ctx.fillStyle = d.cloth;
     ctx.beginPath(); ctx.arc(2, -124, 17, Math.PI * 0.85, Math.PI * 2.1); ctx.fill();
-    ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.stroke();
   } else if (d.gear === 'apron') {
     ctx.fillStyle = '#3a2a1a'; ctx.fillRect(-12, -140, 25, 7);
     ctx.fillStyle = d.hair; ctx.beginPath(); ctx.arc(4, -132, 12, Math.PI, 0); ctx.fill();
@@ -25,13 +25,19 @@ export function headgear(ctx, f, t) {
   } else if (d.gear === 'cloak') {
     ctx.fillStyle = d.cloth;
     ctx.beginPath(); ctx.moveTo(-13, -142); ctx.lineTo(17, -142); ctx.lineTo(12, -110); ctx.lineTo(-13, -116); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.stroke();
+    // Face inside the hood: skin face plane + 2 eyes, never a blank panel.
+    ctx.fillStyle = d.skin;
+    ctx.beginPath(); ctx.ellipse(4, -124, 9, 11, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#141210';
+    ctx.beginPath(); ctx.arc(0, -126, 1.8, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(8, -126, 1.8, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = d.accent;
     ctx.beginPath(); ctx.moveTo(-10, -142); ctx.lineTo(-16, -152); ctx.lineTo(-4, -144); ctx.closePath(); ctx.fill();
     ctx.beginPath(); ctx.moveTo(12, -142); ctx.lineTo(18, -152); ctx.lineTo(8, -143); ctx.closePath(); ctx.fill();
   } else if (d.gear === 'bamboo-hat') {
     ctx.fillStyle = '#c9a227';
     ctx.beginPath(); ctx.moveTo(-20, -133); ctx.lineTo(22, -133); ctx.lineTo(3, -148); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+    ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
   }
 }

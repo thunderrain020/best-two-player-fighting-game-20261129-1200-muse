@@ -16,8 +16,12 @@ export function layoutProps(arena, rng) {
     for (let j = 0; j < n; j += 1) {
       const layer = kind === 'crate' || kind === 'barrel' || kind === 'anvil' || kind === 'table' || kind === 'basin' || kind === 'rope' ? 1 : 0;
       const tall = kind === 'lantern' || kind === 'banner' || kind === 'chimney' || kind === 'shelf';
+      // Barges and pagodas sit on the horizon waterline (y=470), inside the
+      // combat band, so they get the edge treatment too — no prop inside
+      // the centre lane (screen x 380-900, i.e. world x 420-860).
+      const edge = tall || kind === 'barge' || kind === 'pagoda';
       let x = range(rng, 40, 1240);
-      if (tall) x = range(rng, 0, 1) < 0.5 ? range(rng, 40, 320) : range(rng, 960, 1240);
+      if (edge) x = range(rng, 0, 1) < 0.5 ? range(rng, 40, 320) : range(rng, 960, 1240);
       props.push({
         kind, layer,
         x,

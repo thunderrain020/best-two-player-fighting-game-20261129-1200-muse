@@ -21,6 +21,28 @@ import { drawFeats } from '../ui/feats-overlay.js';
 import { drawResult } from '../ui/result-overlay.js';
 import { drawSummaryStrip } from '../ui/result-overlay.js';
 
+// Figure-ground: the stage behind the combat band (screen y=160..645) is
+// darkened to ~55% brightness so the fighters pop, and a warm radial glow
+// sits behind them at screen (640,400). Both are computed from the live
+// camera (zoom/focusY) so they track the band exactly in every shot.
+// Drawn after the backdrop + back props, before the fighters.
+function drawFigureGround(ctx, state) {
+  const zoom = zoomFor(state);
+  const fy = focusY(state);
+  const y0 = (160 - 360) / zoom + fy;
+  const y1 = (645 - 360) / zoom + fy;
+  ctx.fillStyle = 'rgba(8,6,12,0.45)';
+  ctx.fillRect(0, y0, FIELD.width, y1 - y0);
+  const gx = 640;
+  const gy = (400 - 360) / zoom + fy;
+  const gr = 260 / zoom;
+  const g = ctx.createRadialGradient(gx, gy, 10, gx, gy, gr);
+  g.addColorStop(0, 'rgba(255,215,106,0.18)');
+  g.addColorStop(1, 'rgba(255,215,106,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(gx, gy, gr, 0, Math.PI * 2); ctx.fill();
+}
+
 export function renderScene(ctx, state, overlay) {
   const off = cameraOffset(state);
   const zoom = zoomFor(state);
@@ -30,6 +52,7 @@ export function renderScene(ctx, state, overlay) {
   ctx.translate(-640, -focusY(state));
   drawBackdrop(ctx, state.arena, state.frame / 60);
   drawProps(ctx, state.arena, state.props, state.frame / 60, 0);
+  drawFigureGround(ctx, state);
   drawReachRuler(ctx, state, state.p1);
   drawReachRuler(ctx, state, state.p2);
   drawFighter(ctx, state.p1, state.frame / 60);

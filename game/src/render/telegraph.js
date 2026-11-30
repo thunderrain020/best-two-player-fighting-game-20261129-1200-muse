@@ -42,24 +42,28 @@ export function drawReachArc(ctx, state, f) {
   ctx.stroke();
   ctx.setLineDash([]);
   if (state.hideReachLabels) return; // draft shot: arcs only, labels collide
-  // Label at the arc's far horizontal end, clear of the fighters.
+  // Label at the arc's far horizontal end, clear of the fighters: it runs
+  // back into the gap between attacker and defender (not forward into the
+  // defender's torso, where the old alignment put it) and 60px above the
+  // arc end, clear of the guard hexes.
   const lx = cx + f.facing * r;
-  const ly = cy - 22;
+  const ly = cy - 22 - 60;
   const lab = `REACH ${(f.moveDef.reach / 96).toFixed(1)}m`;
   ctx.fillStyle = 'rgba(127,227,255,0.95)';
   ctx.font = `bold 13px ${FONT_NUM}`;
   ctx.textBaseline = 'middle';
   ctx.lineWidth = 3;
   ctx.strokeStyle = 'rgba(8,6,12,0.85)';
-  if (f.facing === 1) { ctx.textAlign = 'left'; ctx.strokeText(lab, lx + 8, ly); ctx.fillText(lab, lx + 8, ly); }
-  else { ctx.textAlign = 'right'; ctx.strokeText(lab, lx - 8, ly); ctx.fillText(lab, lx - 8, ly); }
+  if (f.facing === 1) { ctx.textAlign = 'right'; ctx.strokeText(lab, lx - 12, ly); ctx.fillText(lab, lx - 12, ly); }
+  else { ctx.textAlign = 'left'; ctx.strokeText(lab, lx + 12, ly); ctx.fillText(lab, lx + 12, ly); }
 }
 // Floor reach ruler: a ticked line on the floor from the attacker's feet to
 // the move's full reach, so the range reads in metres at a glance. y is
-// groundY+60 so the ruler clears the frame strip panel above the floor.
+// groundY+20 so the ruler sits on the floor just below the fighters' feet
+// and above the control bar (groundY+60 mapped below the bar, invisible).
 export function drawReachRuler(ctx, state, f) {
   if (!state.showReach || !f.moveDef) return;
-  const y = FIELD.groundY + 60;
+  const y = FIELD.groundY + 20;
   const x0 = f.x;
   const x1 = f.x + f.facing * f.moveDef.reach;
   ctx.strokeStyle = 'rgba(127,227,255,0.9)';
@@ -80,29 +84,30 @@ export function drawFrameStrip(ctx, state) {
   const active = [state.p1, state.p2].find((x) => x.state === 'active' && x.moveDef);
   const f = active || (state.p1.moveDef ? state.p1 : state.p2.moveDef ? state.p2 : state.p1);
   const m = f.moveDef;
-  const y0 = 536, w = 600, h = 100;
+  // Right rail (x=1010..1264, y=536..636): head 12px, frame meter w=220,
+  // 2 lines max. The old 600px panel at bottom-left (16,536) sat under the
+  // fighters' feet and read as a black slab; the rail stays clear of them.
+  const x0 = 1010, y0 = 536, w = 254, h = 100;
   ctx.fillStyle = 'rgba(8,6,12,0.78)';
-  ctx.fillRect(16, y0, w, h);
+  ctx.beginPath(); ctx.roundRect(x0, y0, w, h, 8); ctx.fill();
   ctx.strokeStyle = '#e8c574';
   ctx.lineWidth = 1.5;
-  ctx.strokeRect(16, y0, w, h);
+  ctx.stroke();
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  const head = state.trainingDummy
-    ? `TRAINING DUMMY: ${state.trainingDummy} · GUARD BLOCKED — ${f.def.name.toUpperCase()} · ${m ? m.name.toUpperCase() : ''}`
-    : m ? `${f.def.name} — ${m.name}` : 'Frame Data — no move active';
+  const head = m ? `${f.def.name.toUpperCase()} · ${m.name.toUpperCase()}` : 'Frame Data — no move active';
   ctx.fillStyle = '#f3ead2';
-  ctx.font = `bold 13px ${FONT_BODY}`;
-  ctx.fillText(head, 28, y0 + 16);
+  ctx.font = `bold 12px ${FONT_BODY}`;
+  ctx.fillText(head, x0 + 12, y0 + 16);
   if (!m) {
     ctx.fillStyle = '#9a8f7a';
-    ctx.font = `12px ${FONT_NUM}`;
-    ctx.fillText('Press F / G / H to see startup, active, recovery', 28, y0 + 40);
+    ctx.font = `11px ${FONT_NUM}`;
+    ctx.fillText('Press F / G / H to see startup, active, recovery', x0 + 12, y0 + 40);
     return;
   }
   // Segmented frame meter: green startup, red active, blue recovery.
   const total = m.startup + m.active + m.recovery;
-  const bx = 28, bw = 300, by = y0 + 30, bh = 14;
+  const bx = x0 + 12, bw = 220, by = y0 + 30, bh = 14;
   const segs = [[m.startup, '#3fae5a', `S${m.startup}`], [m.active, '#e64848', `A${m.active}`], [m.recovery, '#4f7df3', `R${m.recovery}`]];
   let sx = bx;
   for (const [n, col, lab] of segs) {
@@ -119,13 +124,12 @@ export function drawFrameStrip(ctx, state) {
   ctx.strokeStyle = '#0d0a10';
   ctx.lineWidth = 1;
   ctx.strokeRect(bx, by, bw, bh);
-  ctx.fillStyle = '#9a8f7a';
-  ctx.font = `12px ${FONT_NUM}`;
-  ctx.fillText(`STARTUP ${m.startup}f · ACTIVE ${m.active}f · RECOVERY ${m.recovery}f`, bx + bw + 12, by + 7);
   ctx.fillStyle = '#f3ead2';
-  ctx.font = `12px ${FONT_NUM}`;
-  ctx.fillText(`ON BLOCK ${-m.bstun}f · ON HIT +${m.hstun - m.recovery}f · PUSHBACK ${((m.bstun + 4) / 96).toFixed(1)}m · REACH ${(m.reach / 96).toFixed(1)}m`, 28, y0 + 62);
+  // Proportional font: the line is 38 chars and overflows the 230px rail
+  // width in 11px monospace, so this uses FONT_BODY like the line below.
+  ctx.font = `11px ${FONT_BODY}`;
+  ctx.fillText(`ON BLOCK ${-m.bstun}f · ON HIT +${m.hstun - m.recovery}f · REACH ${(m.reach / 96).toFixed(1)}m`, x0 + 12, y0 + 62);
   ctx.fillStyle = '#7fe3ff';
-  ctx.font = `bold 12px ${FONT_BODY}`;
-  ctx.fillText(state.showReach ? 'READ CALLER · WHIFF PUNISHED · 3f INTO 8f RECOVERY' : 'Press F / G / H to see startup, active, recovery', 28, y0 + 84);
+  ctx.font = `bold 11px ${FONT_BODY}`;
+  ctx.fillText(state.showReach ? 'READ CALLER · WHIFF PUNISHED' : 'Press F / G / H to see startup, active, recovery', x0 + 12, y0 + 84);
 }

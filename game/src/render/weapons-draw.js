@@ -70,7 +70,10 @@ export function drawWeapon(ctx, f, t, hx, hy, s) {
       break;
     }
     case 'bellpole':
-      ctx.rotate(swing ? -0.9 : -0.35);
+      // Draft-shot staging sets f.poleLevel: the 2.4m polearm is held near
+      // level (thrust pose), so the bell stays below the roster strip
+      // instead of sweeping up off the top of the frame.
+      ctx.rotate(f.poleLevel ? 0.6 : (swing ? -0.9 : -0.35));
       bar(ctx, -18, 32, 40, -58, 7, '#8a6a3f');
       ctx.strokeStyle = INK; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(36, -52); ctx.lineTo(46, -66); ctx.stroke();
