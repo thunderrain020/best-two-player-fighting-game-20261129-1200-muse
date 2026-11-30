@@ -55,13 +55,14 @@ export function renderScene(ctx, state, overlay) {
     drawHUD(ctx, state);
     drawFrameStrip(ctx, state);
     if (state.coverStrip) drawCoverStrip(ctx, state);
-    drawControlBar(ctx, state);
   }
   if (state.showResultStrip) drawSummaryStrip(ctx, state);
-  if (overlay === 'codex') return drawCodex(ctx, state);
+  // The control bar shows on Select / Pause / Codex only — never on a
+  // Combat or KO frame, so the combat band y=160..645 stays unobstructed.
+  if (overlay === 'codex') { const b = drawCodex(ctx, state); drawControlBar(ctx, state); return b; }
   if (overlay === 'feats') return drawFeats(ctx, state);
   if (state.screen === 'title') return drawTitle(ctx, state);
-  if (state.screen === 'select') return drawSelect(ctx, state);
+  if (state.screen === 'select') { const b = drawSelect(ctx, state); drawControlBar(ctx, state); return b; }
   if (state.screen === 'draft' || state.showDraft) return drawDraft(ctx, state);
   if (state.screen === 'result') return drawResult(ctx, state);
   if (state.screen === 'paused') {
@@ -74,6 +75,7 @@ export function renderScene(ctx, state, overlay) {
     ctx.fillText('PAUSED', 640, 330);
     ctx.font = '16px system-ui, sans-serif';
     ctx.fillText('ESC to resume  ·  click anywhere to quit to title', 640, 380);
+    drawControlBar(ctx, state);
     return [{ x: 0, y: 0, w: FIELD.width, h: FIELD.height, action: 'title' }];
   }
   return [];

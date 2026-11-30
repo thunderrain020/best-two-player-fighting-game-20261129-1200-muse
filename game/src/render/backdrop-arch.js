@@ -1,5 +1,4 @@
-// Grounded, high-contrast architecture per arena, drawn behind the fighting
-// lane. The centre lane stays open except for low glows, so fighters pop.
+// Grounded, high-contrast architecture per arena behind the fighting lane.
 import { FIELD } from '../core/config.js';
 const GY = FIELD.groundY;
 function arch(ctx, x, y, w, h, fill) {
@@ -38,14 +37,12 @@ export function drawArchitecture(ctx, arena, t) {
     for (const px of [90, 150, 1130, 1190]) ctx.fillRect(px - 7, 430, 14, GY - 430);
     ctx.fillRect(78, 448, 84, 10); ctx.fillRect(1118, 448, 84, 10);
   } else if (id === 'kiln') {
-    ctx.fillStyle = '#5e3a26'; ctx.fillRect(0, 300, FIELD.width, GY - 300);
-    ctx.fillStyle = '#6b452c';
-    for (let y = 312; y < GY; y += 26) ctx.fillRect(0, y, FIELD.width, 3);
-    const wg = ctx.createRadialGradient(640, 470, 20, 640, 470, 320);
-    wg.addColorStop(0, 'rgba(255,150,60,0.5)'); wg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = '#232834'; ctx.fillRect(0, 300, FIELD.width, GY - 300);
+    ctx.fillStyle = '#2e3442'; for (let y = 312; y < GY; y += 26) ctx.fillRect(0, y, FIELD.width, 3);
+    const wg = ctx.createRadialGradient(640, 470, 20, 640, 470, 240);
+    wg.addColorStop(0, 'rgba(255,150,60,0.35)'); wg.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = wg; ctx.fillRect(320, 200, 640, 412);
-    arch(ctx, 640, 560, 260, 260, '#3a2115');
-    ctx.strokeStyle = '#7d5238'; ctx.lineWidth = 6; ctx.stroke();
+    arch(ctx, 640, 560, 260, 260, '#3a2115'); ctx.strokeStyle = '#7d5238'; ctx.lineWidth = 6; ctx.stroke();
     const g = ctx.createRadialGradient(640, 520, 6, 640, 520, 90);
     g.addColorStop(0, '#ffd76a'); g.addColorStop(0.5, '#ff7a3c'); g.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(640, 520, 90, 0, Math.PI * 2); ctx.fill();
@@ -54,10 +51,9 @@ export function drawArchitecture(ctx, arena, t) {
     ctx.fillStyle = '#ff8a3c';
     ctx.beginPath(); ctx.arc(640, 540, 34, Math.PI, 0); ctx.fill();
   } else if (id === 'belltower') {
-    arch(ctx, 640, 480, 300, 330, '#8a94b8');
-    ctx.strokeStyle = '#2a2f3a'; ctx.lineWidth = 10; ctx.stroke();
-    arch(ctx, 640, 480, 260, 300, '#d8e2f2');
-    ctx.strokeStyle = '#2a2f3a'; ctx.lineWidth = 4;
+    arch(ctx, 640, 480, 300, 330, '#8a94b8'); ctx.strokeStyle = '#2a2f3a'; ctx.lineWidth = 10; ctx.stroke();
+    arch(ctx, 640, 480, 260, 300, '#1d2538'); // dark slate, not white
+    ctx.strokeStyle = '#5a6274'; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.moveTo(640, 180); ctx.lineTo(640, 480); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(510, 330); ctx.lineTo(770, 330); ctx.stroke();
     gearShape(ctx, 200, 380, 62, '#a8873f', t * 0.15);

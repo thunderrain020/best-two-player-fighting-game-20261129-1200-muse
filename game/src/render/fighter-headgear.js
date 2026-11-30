@@ -1,7 +1,7 @@
 // Per-fighter headgear, drawn over the head in fighter-body.js local space.
 // Each one is part of the silhouette: welder-hat, hood, headband, talisman,
 // horned cowl, bamboo hat. Animated talisman sways with time t.
-const INK = '#0d0a10';
+const INK = '#1A1614';
 export function headgear(ctx, f, t) {
   const d = f.def;
   if (d.gear === 'welder-hat') {

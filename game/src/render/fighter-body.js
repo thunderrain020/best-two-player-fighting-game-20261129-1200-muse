@@ -1,73 +1,41 @@
-// Articulated martial-arts bodies: multi-part limbs with real joints, bold
-// 3.5px ink outlines (#0d0a10) and warm rim-lighting, drawn in a ~150-unit
-// local space (feet at 0,0, facing right). The caller scales by the
-// fighter's def.scale so each stands 245-275 px tall on stage. hand is the
-// front-hand target in local coords, computed by fighter-draw.js.
+// Sculpted bodies: tapered shaded limbs, 4px ink (#1A1614), 2px rim-light,
+// ~150-unit local space (feet 0,0, facing right). Caller scales by
+// def.scale so each stands >=396 px at the 1.18x camera zoom. Limbs taper
+// joint to joint with a darker shade strip on the back edge; the head is an
+// angular face plane, not a ball. hand is the front-hand target (fighter-draw.js).
 import { headgear } from './fighter-headgear.js';
-const INK = '#0d0a10';
-function seg(ctx, x1, y1, x2, y2, w, color) {
-  ctx.strokeStyle = INK; ctx.lineWidth = w + 7; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-  ctx.strokeStyle = color; ctx.lineWidth = w;
-  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+import { costume } from './fighter-costume.js';
+const INK = '#1A1614';
+function shade(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  const d = (v) => Math.max(0, Math.round(v * 0.55));
+  return `rgb(${d((n >> 16) & 255)},${d((n >> 8) & 255)},${d(n & 255)})`;
+}
+// Tapered limb: filled quad w1 -> w2, ink outline, shade strip on back edge.
+function taper(ctx, x1, y1, w1, x2, y2, w2, color) {
+  const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+  const nx = -dy / len, ny = dx / len;
+  const q = (a, b, c, e) => { ctx.beginPath(); ctx.moveTo(x1 + nx * a, y1 + ny * a); ctx.lineTo(x2 + nx * b, y2 + ny * b); ctx.lineTo(x2 - nx * c, y2 - ny * c); ctx.lineTo(x1 - nx * e, y1 - ny * e); ctx.closePath(); };
+  q(w1 / 2, w2 / 2, w2 / 2, w1 / 2);
+  ctx.fillStyle = color; ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.stroke();
+  q(w1 * 0.08, w2 * 0.08, w2 * 0.42, w1 * 0.42);
+  ctx.fillStyle = shade(color); ctx.globalAlpha = 0.5; ctx.fill(); ctx.globalAlpha = 1;
 }
 function joint(ctx, x, y, r, color) {
-  ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(x, y, r + 3.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(x, y, r + 4, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
 }
 function leg(ctx, hx, hy, kx, ky, fx, fy, c, boot) {
-  seg(ctx, hx, hy, kx, ky, 13, c);
-  seg(ctx, kx, ky, fx, fy, 11, c);
+  taper(ctx, hx, hy, 15, kx, ky, 12, c);
+  taper(ctx, kx, ky, 12, fx, fy, 9, c);
   joint(ctx, kx, ky, 5, c);
   ctx.fillStyle = boot;
   ctx.beginPath(); ctx.ellipse(fx + 4, -3, 13, 6, 0, 0, Math.PI * 2); ctx.fill();
 }
-function costume(ctx, f, t, w) {
-  const d = f.def;
-  const x0 = -w / 2, x1 = w / 2;
-  if (f.def.id === 'sora') {
-    ctx.fillStyle = d.cloth;
-    ctx.beginPath(); ctx.moveTo(x0, -58); ctx.lineTo(x1 + 4, -58); ctx.lineTo(x1 + 10, -18); ctx.lineTo(x0 - 8, -14); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = INK; ctx.lineWidth = 3.5; ctx.stroke();
-    ctx.fillStyle = d.accent;
-    ctx.beginPath(); ctx.arc(6, -96, 2.5, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(6, -84, 2.5, 0, Math.PI * 2); ctx.fill();
-  } else if (f.def.id === 'kaelen') {
-    const wv = Math.sin(t * 3) * 7;
-    ctx.strokeStyle = d.accent; ctx.lineWidth = 11; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(-6, -62);
-    ctx.quadraticCurveTo(-34, -52 + wv, -52, -38 + wv * 1.6); ctx.stroke();
-  } else if (f.def.id === 'bram') {
-    ctx.fillStyle = '#3a2a1a';
-    ctx.beginPath(); ctx.roundRect(x0 + 3, -108, w - 6, 66, 6); ctx.fill();
-    ctx.strokeStyle = INK; ctx.lineWidth = 3.5; ctx.stroke();
-    ctx.fillStyle = d.accent;
-    ctx.beginPath(); ctx.arc(x0 + 4, -102, 7, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(x1 - 4, -102, 7, 0, Math.PI * 2); ctx.fill();
-  } else if (f.def.id === 'meiling') {
-    ctx.fillStyle = d.cloth;
-    ctx.beginPath(); ctx.moveTo(x0, -58); ctx.lineTo(x1, -58); ctx.lineTo(x1 + 7, -4); ctx.lineTo(x0 - 7, -4); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = INK; ctx.lineWidth = 3.5; ctx.stroke();
-    ctx.fillStyle = '#f2c94c';
-    ctx.save(); ctx.translate(-20, -96 + Math.sin(t * 2.4) * 3); ctx.rotate(-0.2);
-    ctx.fillRect(-3, -7, 7, 14); ctx.restore();
-  } else if (f.def.id === 'vespera') {
-    ctx.fillStyle = d.cloth;
-    ctx.beginPath(); ctx.moveTo(x0 - 2, -110); ctx.lineTo(x1 + 2, -110); ctx.lineTo(x1 + 12, 0); ctx.lineTo(x0 - 12, 0); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = INK; ctx.lineWidth = 3.5; ctx.stroke();
-  } else if (f.def.id === 'taro') {
-    ctx.fillStyle = d.cloth;
-    ctx.beginPath(); ctx.moveTo(x0 - 2, -108); ctx.lineTo(x1 + 2, -108); ctx.lineTo(x1 + 11, -28); ctx.lineTo(x0 - 11, -28); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = INK; ctx.lineWidth = 3.5; ctx.stroke();
-    ctx.fillStyle = d.accent;
-    ctx.beginPath(); ctx.moveTo(-3, -106); ctx.lineTo(7, -106); ctx.lineTo(9, -34); ctx.lineTo(-5, -34); ctx.closePath(); ctx.fill();
-  }
-}
 export function drawBody(ctx, f, t, hand) {
-  const d = f.def;
-  const w = 34 * (d.wide || 1);
-  const crouch = f.state === 'crouch';
-  const air = !f.onGround;
+  const d = f.def, w = 34 * (d.wide || 1);
+  const crouch = f.state === 'crouch', air = !f.onGround;
   const swing = f.state === 'walk' ? Math.sin(f.walkPhase) * 12 : 0;
   const dash = f.state === 'dash';
   let bk, fk, bf, ff;
@@ -80,28 +48,40 @@ export function drawBody(ctx, f, t, hand) {
   const pants2 = f.def.id === 'vespera' ? d.cloth : '#2e241c';
   leg(ctx, 0, hipY, bk[0], bk[1], bf[0], bf[1], pants, '#1a140f');
   leg(ctx, 0, hipY, fk[0], fk[1], ff[0], ff[1], pants2, '#241a12');
-  // Torso + costume: a broad sculpted chest volume with shoulder pads.
+  // Torso + costume: broad sculpted chest volume with shoulder pads.
   const top = crouch ? -96 : -112;
   ctx.fillStyle = d.cloth;
   ctx.beginPath(); ctx.roundRect(-w / 2 - 3, top, w + 6, 58, 10); ctx.fill();
-  ctx.strokeStyle = INK; ctx.lineWidth = 3.5; ctx.stroke();
-  joint(ctx, -w / 2 + 1, top + 12, 8, d.cloth);
-  joint(ctx, w / 2 - 1, top + 12, 8, d.cloth);
+  ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.stroke();
+  // Bram's 1.4x broad brass pauldrons + gauntlets: bigger brass shoulder
+  // discs; his forearms draw thicker below.
+  const bram = f.def.id === 'bram';
+  const sR = bram ? 11 : 8, sC = bram ? '#c98a4a' : d.cloth;
+  joint(ctx, -w / 2 + 1, top + 12, sR, sC);
+  joint(ctx, w / 2 - 1, top + 12, sR, sC);
   costume(ctx, f, t, w);
   ctx.fillStyle = d.accent; ctx.fillRect(-w / 2, -60, w, 7);
-  // Back arm (resting) and front arm (to the hand target).
-  seg(ctx, -6, -98, -20, -76, 11, d.skin);
-  seg(ctx, -20, -76, -24, -60, 10, d.skin);
+  // Back arm (resting) and front arm (to the hand target) — tapered.
+  const aW = bram ? 15 : 12, fW = bram ? 13 : 11;
+  taper(ctx, -6, -98, aW, -20, -76, fW, d.skin);
+  taper(ctx, -20, -76, fW, -24, -60, 9, d.skin);
   joint(ctx, -20, -76, 5, d.skin);
   const fe = [(8 + hand.x) / 2 + 4, (-98 + hand.y) / 2 + 6];
-  seg(ctx, 8, -98, fe[0], fe[1], 12, d.skin);
-  seg(ctx, fe[0], fe[1], hand.x, hand.y, 11, d.skin);
+  taper(ctx, 8, -98, aW, fe[0], fe[1], fW, d.skin);
+  taper(ctx, fe[0], fe[1], fW, hand.x, hand.y, 9, d.skin);
   joint(ctx, fe[0], fe[1], 6, d.skin);
   joint(ctx, hand.x, hand.y, 7, d.skin);
-  // Head + headgear.
+  // Head: angular face plane (crown arc, straight jaw, rounded chin).
   ctx.fillStyle = d.skin;
-  ctx.beginPath(); ctx.arc(4, -124, 14, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = INK; ctx.lineWidth = 3.5; ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(-9, -128);
+  ctx.quadraticCurveTo(-12, -140, 2, -140);
+  ctx.quadraticCurveTo(15, -140, 16, -128);
+  ctx.lineTo(13, -114);
+  ctx.quadraticCurveTo(10, -106, 2, -106);
+  ctx.quadraticCurveTo(-6, -106, -9, -114);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.stroke();
   ctx.fillStyle = '#141210';
   ctx.beginPath(); ctx.arc(10, -126, 2.2, 0, Math.PI * 2); ctx.fill();
   headgear(ctx, f, t);

@@ -14,32 +14,37 @@ export function gradeFor(state) {
 }
 // Post-Match Combat Ledger for the KO screenshot: grade medallion + the
 // full bout ledger (damage, max combo, counters, guard breaks, just guards,
-// punishes, throw techs, feats), framed cleanly without hiding the fighters.
+// punishes, throw techs, feats). Right-side panel (x=700..1240, y=215..355)
+// so it never covers P1's face — P1 stands centre-left, P2 lies downed
+// below it. Only used for the KO screenshot (showResultStrip).
 export function drawSummaryStrip(ctx, state) {
   const grade = gradeFor(state);
   const s = state.stats;
   const dmg = (s.totalDmg || 0).toLocaleString('en-US');
   ctx.fillStyle = 'rgba(8,6,12,0.78)';
-  ctx.beginPath(); ctx.roundRect(320, 118, 640, 96, 10); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(700, 215, 540, 140, 10); ctx.fill();
   ctx.strokeStyle = '#e8c574';
   ctx.lineWidth = 1.5;
   ctx.stroke();
   ctx.fillStyle = '#f2c94c';
-  ctx.beginPath(); ctx.arc(352, 166, 20, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(742, 285, 22, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#241d18';
-  ctx.font = 'bold 20px Georgia, serif';
+  ctx.font = 'bold 22px Georgia, serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(grade, 352, 167);
+  ctx.fillText(grade, 742, 286);
   ctx.fillStyle = '#f2c94c';
   ctx.font = 'bold 11px system-ui, sans-serif';
-  ctx.fillText('POST-MATCH COMBAT LEDGER', 660, 138);
+  ctx.fillText('POST-MATCH COMBAT LEDGER', 985, 240);
   ctx.fillStyle = '#f3ead2';
   ctx.font = 'bold 15px system-ui, sans-serif';
-  ctx.fillText(`DMG ${dmg}  ·  MAX COMBO ${s.maxCombo}  ·  COUNTERS ${s.counters || 0}  ·  GUARD BREAKS ${s.guardBreaks || 0}`, 660, 162);
+  ctx.fillText(`DMG ${dmg}  ·  MAX COMBO ${s.maxCombo}  ·  COUNTERS ${s.counters || 0}  ·  GUARD BREAKS ${s.guardBreaks || 0}`, 985, 282);
   ctx.fillStyle = '#f3ead2';
   ctx.font = 'bold 15px system-ui, sans-serif';
-  ctx.fillText(`JUST GUARDS ${s.justGuards}  ·  PUNISHES ${s.punishes}  ·  THROW TECHS ${s.throwTechs}  ·  FEATS ${state.featsUnlocked.length}`, 660, 186);
+  ctx.fillText(`JUST GUARDS ${s.justGuards}  ·  PUNISHES ${s.punishes}  ·  THROW TECHS ${s.throwTechs}  ·  FEATS ${state.featsUnlocked.length}`, 985, 312);
+  ctx.fillStyle = '#9a8f7a';
+  ctx.font = '11px system-ui, sans-serif';
+  ctx.fillText(`${state.arena.stage} · ${state.arena.name}`, 985, 340);
 }
 export function drawResult(ctx, state) {
   const buttons = [];

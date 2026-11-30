@@ -1,15 +1,16 @@
 // Readable reach: hitbox / hurtbox / pushbox overlays, the attack's range
-// arc in px, and a full frame-data strip (hitstop, startup, active,
+// arc in metres, and a full frame-data strip (hitstop, startup, active,
 // recovery, on block, on hit, pushback, reach). Shown in Training Lab and
 // in the guard screenshot scene, so players learn match-ups and punish
-// unsafe heavies. [H] toggles the overlay in Training.
+// unsafe heavies. [H] toggles the overlay in Training. Overlays are thin
+// (1.5px, 0.3 alpha) so the fighters read through them.
 import { FIELD } from '../core/config.js';
 import { attackBox, hurtBox, pushBox } from '../entities/hitbox.js';
 import { FONT_NUM, FONT_BODY } from '../data/palette.js';
 function box(ctx, b, color, fill) {
   const y = b.y + FIELD.groundY;
   ctx.strokeStyle = color;
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 1.5;
   ctx.strokeRect(b.x, y, b.w, b.h);
   if (fill) {
     ctx.fillStyle = fill;
@@ -19,11 +20,11 @@ function box(ctx, b, color, fill) {
 export function drawHitboxes(ctx, state) {
   if (!state.showReach) return;
   for (const f of [state.p1, state.p2]) {
-    box(ctx, hurtBox(f), 'rgba(80,220,120,0.95)');
-    box(ctx, pushBox(f), 'rgba(90,160,255,0.8)');
+    box(ctx, hurtBox(f), 'rgba(80,220,120,0.3)');
+    box(ctx, pushBox(f), 'rgba(90,160,255,0.3)');
     if (f.moveDef) {
       const ab = attackBox(f, f.moveDef);
-      if (ab) box(ctx, ab, 'rgba(255,70,60,0.95)', 'rgba(255,70,60,0.18)');
+      if (ab) box(ctx, ab, 'rgba(255,70,60,0.3)', 'rgba(255,70,60,0.06)');
     }
   }
 }
@@ -80,7 +81,10 @@ export function drawFrameStrip(ctx, state) {
   const active = [state.p1, state.p2].find((x) => x.state === 'active' && x.moveDef);
   const f = active || (state.p1.moveDef ? state.p1 : state.p2.moveDef ? state.p2 : state.p1);
   const m = f.moveDef;
-  const y0 = 536, w = 600, h = 100;
+  // Docked low-left at y=590..690, narrow enough (x 16..436) to stay clear
+  // of P1's feet and legs: header, full-width frame meter, on-block line,
+  // read-caller line.
+  const y0 = 590, w = 420, h = 100;
   ctx.fillStyle = 'rgba(8,6,12,0.78)';
   ctx.fillRect(16, y0, w, h);
   ctx.strokeStyle = '#e8c574';
@@ -89,10 +93,10 @@ export function drawFrameStrip(ctx, state) {
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   const head = state.trainingDummy
-    ? `TRAINING DUMMY: ${state.trainingDummy} · GUARD BLOCKED — ${f.def.name.toUpperCase()} · ${m ? m.name.toUpperCase() : ''}`
+    ? `TRAINING DUMMY · ${state.trainingDummy} — ${f.def.name.toUpperCase()} · ${m ? m.name.toUpperCase() : ''}`
     : m ? `${f.def.name} — ${m.name}` : 'Frame Data — no move active';
   ctx.fillStyle = '#f3ead2';
-  ctx.font = `bold 13px ${FONT_BODY}`;
+  ctx.font = `bold 12px ${FONT_BODY}`;
   ctx.fillText(head, 28, y0 + 16);
   if (!m) {
     ctx.fillStyle = '#9a8f7a';
@@ -102,7 +106,7 @@ export function drawFrameStrip(ctx, state) {
   }
   // Segmented frame meter: green startup, red active, blue recovery.
   const total = m.startup + m.active + m.recovery;
-  const bx = 28, bw = 300, by = y0 + 30, bh = 14;
+  const bx = 28, bw = 392, by = y0 + 30, bh = 14;
   const segs = [[m.startup, '#3fae5a', `S${m.startup}`], [m.active, '#e64848', `A${m.active}`], [m.recovery, '#4f7df3', `R${m.recovery}`]];
   let sx = bx;
   for (const [n, col, lab] of segs) {
@@ -119,9 +123,6 @@ export function drawFrameStrip(ctx, state) {
   ctx.strokeStyle = '#0d0a10';
   ctx.lineWidth = 1;
   ctx.strokeRect(bx, by, bw, bh);
-  ctx.fillStyle = '#9a8f7a';
-  ctx.font = `12px ${FONT_NUM}`;
-  ctx.fillText(`STARTUP ${m.startup}f · ACTIVE ${m.active}f · RECOVERY ${m.recovery}f`, bx + bw + 12, by + 7);
   ctx.fillStyle = '#f3ead2';
   ctx.font = `12px ${FONT_NUM}`;
   ctx.fillText(`ON BLOCK ${-m.bstun}f · ON HIT +${m.hstun - m.recovery}f · PUSHBACK ${((m.bstun + 4) / 96).toFixed(1)}m · REACH ${(m.reach / 96).toFixed(1)}m`, 28, y0 + 62);

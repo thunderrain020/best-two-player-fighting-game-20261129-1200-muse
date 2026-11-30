@@ -144,8 +144,8 @@ export function drawHUD(ctx, state) {
     const loser = state.p1.ko ? state.p1 : state.p2.ko ? state.p2 : null;
     const winner = loser ? (loser === state.p1 ? state.p2 : state.p1) : null;
     const label = loser ? `K.O.! ${winner.side === 0 ? 'P1' : 'P2'} WINS · ${state.p1.wins}-${state.p2.wins}` : 'TIME UP!';
-    ctx.strokeText(label, 640, 300);
+    ctx.strokeText(label, 640, 155);
     ctx.fillStyle = '#e64848';
-    ctx.fillText(label, 640, 300);
+    ctx.fillText(label, 640, 155);
   }
 }

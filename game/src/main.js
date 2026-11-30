@@ -82,8 +82,10 @@ function frame(now) {
   input.endFrame();
 }
 if (shot) {
-  stageShot(shot, state);
-  state.screen = 'play';
+  // Staged screenshot: stageShot returns the screen the shot needs
+  // (the draft shot is the Select screen, not a fight).
+  const staged = stageShot(shot, state);
+  state.screen = (staged && staged.screen) || 'play';
   let painted = 0;
   (function paint() {
     input.registerButtons(renderScene(ctx, state, null));

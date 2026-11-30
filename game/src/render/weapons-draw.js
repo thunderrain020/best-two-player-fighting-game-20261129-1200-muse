@@ -1,7 +1,7 @@
 // One weapon per fighter, posed from the front-hand position the fighter
 // draw computed (world coords) and scaled by s so weapons match the bigger
 // bodies. Ink-outlined, so the weapon reads as part of the silhouette.
-const INK = '#0d0a10';
+const INK = '#1A1614';
 function bar(ctx, x1, y1, x2, y2, w, color) {
   ctx.strokeStyle = INK; ctx.lineWidth = w + 4; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();

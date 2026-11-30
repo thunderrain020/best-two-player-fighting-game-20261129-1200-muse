@@ -10,7 +10,9 @@ export function attackBox(f, move) {
   if (!move) return null;
   const reach = move.reach;
   const x = f.facing === 1 ? f.x + 10 : f.x - 10 - reach;
-  const y = f.y - 140;
+  // Chest height, scaled to the fighter's sculpted height (was a fixed
+  // -140, which sat at hip height on the >=396px bodies).
+  const y = f.y - Math.round(heightOf(f) * 0.72);
   return { x, y, w: reach, h: 80 };
 }
 export function pushBox(f) {
