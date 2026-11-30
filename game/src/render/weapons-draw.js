@@ -32,9 +32,6 @@ export function drawWeapon(ctx, f, t, hx, hy, s) {
       ctx.beginPath(); ctx.arc(12, -12, 4, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.arc(24, -13, 3.5, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.arc(36, -12, 3, 0, Math.PI * 2); ctx.fill();
-      // Steam vent puff.
-      ctx.fillStyle = 'rgba(255,255,255,0.65)';
-      ctx.beginPath(); ctx.arc(48, -22, 4, 0, Math.PI * 2); ctx.fill();
       break;
     case 'ribbon': {
       ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.lineCap = 'round';
@@ -56,7 +53,7 @@ export function drawWeapon(ctx, f, t, hx, hy, s) {
     case 'gauntlet':
       ctx.fillStyle = INK;
       ctx.beginPath(); ctx.roundRect(-6, -16, 38, 30, 8); ctx.fill();
-      ctx.fillStyle = '#b3541e';
+      ctx.fillStyle = '#5a6a72';
       ctx.beginPath(); ctx.roundRect(-3, -13, 32, 24, 6); ctx.fill();
       ctx.fillStyle = '#e8c574'; ctx.fillRect(26, -9, 8, 16);
       ctx.fillStyle = '#8a9aa2';
@@ -70,11 +67,6 @@ export function drawWeapon(ctx, f, t, hx, hy, s) {
       ctx.beginPath(); ctx.arc(14 + sw, 34, 6, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = 'rgba(255,138,60,0.35)';
       ctx.beginPath(); ctx.arc(14 + sw, 34, 21, 0, Math.PI * 2); ctx.fill();
-      // Second floating censer on its own chain.
-      bar(ctx, -4, -4, -14 - sw * 0.5, 18, 3, '#8a6a3f');
-      ball(ctx, -16 - sw * 0.5, 24, 10, '#c9a227');
-      ctx.fillStyle = '#ff8a3c';
-      ctx.beginPath(); ctx.arc(-16 - sw * 0.5, 24, 4, 0, Math.PI * 2); ctx.fill();
       break;
     }
     case 'bellpole':

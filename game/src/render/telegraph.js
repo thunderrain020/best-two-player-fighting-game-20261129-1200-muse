@@ -1,13 +1,11 @@
 // Readable reach: hitbox / hurtbox / pushbox overlays, the attack's range
-// arc in m, and a full frame-data strip (hitstop, startup, active,
+// arc in px, and a full frame-data strip (hitstop, startup, active,
 // recovery, on block, on hit, pushback, reach). Shown in Training Lab and
 // in the guard screenshot scene, so players learn match-ups and punish
 // unsafe heavies. [H] toggles the overlay in Training.
-// 1 m of stage distance = 96 px of reach.
 import { FIELD } from '../core/config.js';
 import { attackBox, hurtBox, pushBox } from '../entities/hitbox.js';
 import { FONT_NUM, FONT_BODY } from '../data/palette.js';
-const M = (px) => `${(px / 96).toFixed(1)}m`;
 function box(ctx, b, color, fill) {
   const y = b.y + FIELD.groundY;
   ctx.strokeStyle = color;
@@ -43,10 +41,11 @@ export function drawReachArc(ctx, state, f) {
   ctx.arc(cx, cy, r, f.facing === 1 ? -0.7 : Math.PI - 0.7, f.facing === 1 ? 0.7 : Math.PI + 0.7);
   ctx.stroke();
   ctx.setLineDash([]);
+  if (state.hideReachLabels) return; // draft shot: arcs only, labels collide
   // Label at the arc's far horizontal end, clear of the fighters.
   const lx = cx + f.facing * r;
   const ly = cy - 22;
-  const lab = `REACH ${M(f.moveDef.reach)}`;
+  const lab = `REACH ${(f.moveDef.reach / 96).toFixed(1)}m`;
   ctx.fillStyle = 'rgba(127,227,255,0.95)';
   ctx.font = `bold 13px ${FONT_NUM}`;
   ctx.textBaseline = 'middle';
@@ -56,10 +55,11 @@ export function drawReachArc(ctx, state, f) {
   else { ctx.textAlign = 'right'; ctx.strokeText(lab, lx - 8, ly); ctx.fillText(lab, lx - 8, ly); }
 }
 // Floor reach ruler: a ticked line on the floor from the attacker's feet to
-// the move's full reach, so the range reads in m at a glance.
+// the move's full reach, so the range reads in metres at a glance. y is
+// groundY+60 so the ruler clears the frame strip panel above the floor.
 export function drawReachRuler(ctx, state, f) {
   if (!state.showReach || !f.moveDef) return;
-  const y = FIELD.groundY + 34;
+  const y = FIELD.groundY + 60;
   const x0 = f.x;
   const x1 = f.x + f.facing * f.moveDef.reach;
   ctx.strokeStyle = 'rgba(127,227,255,0.9)';
@@ -72,7 +72,7 @@ export function drawReachRuler(ctx, state, f) {
   ctx.font = `bold 11px ${FONT_NUM}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(M(f.moveDef.reach), (x0 + x1) / 2, y + 13);
+  ctx.fillText(`${(f.moveDef.reach / 96).toFixed(1)}m`, (x0 + x1) / 2, y + 13);
 }
 export function drawFrameStrip(ctx, state) {
   if (state.mode !== 'training' && !state.showReach) return;
@@ -124,7 +124,7 @@ export function drawFrameStrip(ctx, state) {
   ctx.fillText(`STARTUP ${m.startup}f · ACTIVE ${m.active}f · RECOVERY ${m.recovery}f`, bx + bw + 12, by + 7);
   ctx.fillStyle = '#f3ead2';
   ctx.font = `12px ${FONT_NUM}`;
-  ctx.fillText(`ON BLOCK ${-m.bstun}f · ON HIT +${m.hstun - m.recovery}f · PUSHBACK ${M(m.bstun + 4)} · REACH ${M(m.reach)}`, 28, y0 + 62);
+  ctx.fillText(`ON BLOCK ${-m.bstun}f · ON HIT +${m.hstun - m.recovery}f · PUSHBACK ${((m.bstun + 4) / 96).toFixed(1)}m · REACH ${(m.reach / 96).toFixed(1)}m`, 28, y0 + 62);
   ctx.fillStyle = '#7fe3ff';
   ctx.font = `bold 12px ${FONT_BODY}`;
   ctx.fillText(state.showReach ? 'READ CALLER · WHIFF PUNISHED · 3f INTO 8f RECOVERY' : 'Press F / G / H to see startup, active, recovery', 28, y0 + 84);

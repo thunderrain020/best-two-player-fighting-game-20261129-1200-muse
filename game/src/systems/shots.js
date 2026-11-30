@@ -1,4 +1,3 @@
-// ?shot=cover|guard|draft|ko.
 import { FIGHTER_BY_ID } from '../data/fighters.js';
 import { ARENA_BY_ID } from '../data/arenas.js';
 import { createFighter, setState } from '../entities/fighter.js';
@@ -46,9 +45,9 @@ function stageMatch(state, p1Id, p2Id, arenaId, seconds) {
   for (let i = 0; i < steps; i += 1) simStep(state);
   for (const f of [state.p1, state.p2]) f.maxHp = f.def.hp;
   state.showReach = state.showReachArc = state.showDraft = state.showResultStrip = state.draftCompact = false;
+  state.coverStrip = state.hideReachLabels = false;
   state.draftChoices = state.lastImpact = state.trainingDummy = null;
   state.hitstop = 0;
-  // Clear sim leftovers (separate arrays — chained `a=b=[]` aliases).
   state.p1.flash = state.p2.flash = state.shake = 0;
   state.callouts = []; state.particles = []; state.projectiles = [];
 }
@@ -57,11 +56,10 @@ export function stageShot(name, state) {
   if (name === 'guard') {
     stageMatch(state, 'bram', 'meiling', 'kiln', 6);
     state.p1.hp = 820; state.p2.hp = 790;
-    state.p1.x = 680; state.p2.x = 802;
+    state.p1.x = 560; state.p2.x = 682;
     state.p1.facing = 1; state.p2.facing = -1;
     state.timerFrames = 69 * 60;
-    state.p2.heat = 100; // SUPER needs 67 heat; 168px = 1.8m.
-    startMove(state.p2, 'SUPER', state);
+    startMove(state.p2, 'SP1', state);
     setState(state.p2, 'active'); state.p2.moveT = 1;
     state.p1.guard = true; state.p1.justGuardT = 4;
     state.p1.heat = 40; state.p2.heat = 28;
@@ -70,11 +68,8 @@ export function stageShot(name, state) {
     state.trainingDummy = 'GUARD HIGH';
     state.p1.move = null; state.p1.moveDef = null;
     const ax = state.p1.x, ay = 612 + state.p1.y;
-    // Lab-only HITSTOP badge (showReach gates it on).
-    state.hitstop = 13;
-    state.lastImpact = { x: ax + 20, y: ay - 90, dir: -1, counter: false };
-    spawnCallout(state, 640, 122, 'JUST GUARD! +4f', '#7fe3ff', false);
-    burstSparks(state, ax + 20, ay - 90, 1, '#7fe3ff', 10);
+    spawnCallout(state, 640, 232, 'JUST GUARD! +4f', '#7fe3ff', true);
+    burstSparks(state, ax - 20, ay - 90, 1, '#7fe3ff', 10);
     return { screen: 'play' };
   }
   if (name === 'draft') {
@@ -94,6 +89,9 @@ export function stageShot(name, state) {
     state.showDraft = true;
     state.draftCompact = true;
     state.showReachArc = true;
+    state.camFocus = 360;
+    state.hideReachLabels = true;
+    state.mixupTip = 'BAIT THE 2.4m BELL, DASH-PUNISH -12f';
     burstSparks(state, 640, 400, 1, '#ffd76a', 14);
     burstSparks(state, 640, 400, -1, '#ff8a3c', 12);
     return { screen: 'play' };
@@ -119,6 +117,7 @@ export function stageShot(name, state) {
     state.phaseT = 40;
     state.slowmo = 20;
     state.showResultStrip = true;
+    state.camFocus = 360;
     burstSparks(state, state.p2.x, 612 - 80, -1, '#ffd76a', 16);
     return { screen: 'play' };
   }
@@ -135,10 +134,13 @@ export function stageShot(name, state) {
   state.p1.combo = 5; state.p1.comboTimer = 90; state.p1.comboDmg = 184;
   state.p1.heat = 55; state.p2.heat = 30;
   state.hitstop = 13;
-  const ax = state.p1.x, bx = state.p2.x, ay = 612 + state.p1.y, by = 612 + state.p2.y;
+  const bx = state.p2.x, by = 612 + state.p2.y;
   state.lastImpact = { x: bx - 20, y: by - 90, dir: 1, counter: true };
-  // Clean combat: ONE small edge-anchored counter popup only.
-  spawnCallout(state, 640, 122, 'COUNTER! +180', '#ff8a3c', false);
+  spawnCallout(state, 640, 232, 'COUNTER! +180', '#ff8a3c', true);
+  spawnCallout(state, 640, 262, 'CAUGHT IN STARTUP · +20% DMG', '#ff8a3c', false);
+  spawnCallout(state, 640, 292, 'HITSTOP 13f · 6f BUFFER', '#ffd76a', false);
+  spawnCallout(state, 640, 322, '5-HIT! · 184 DMG', '#f2c94c', false);
+  state.coverStrip = true;
   burstSparks(state, bx - 20, by - 90, 1, '#ffd76a', 14);
   return { screen: 'play' };
 }

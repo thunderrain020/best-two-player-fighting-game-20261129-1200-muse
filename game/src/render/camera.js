@@ -7,6 +7,9 @@ export function cameraOffset(state) {
   return { x: Math.cos(a) * s, y: Math.sin(a * 1.3) * s * 0.6 };
 }
 export function zoomFor(state) {
-  if (state.phase === 'end' && state.slowmo > 0) return 1.04;
-  return 1;
+  return 1.14; // fixed zoom — fighters fill the frame, sky cropped
 }
+
+// World Y the camera centres on: 420 crops the empty sky band above the
+// fighters; draft/KO staging overrides state.camFocus to 360.
+export function focusY(state) { return state.camFocus ?? 420; }

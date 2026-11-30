@@ -1,6 +1,5 @@
-// Pick-1-of-3 Relic Draft: three set-coloured cards. In the compact shot
-// layout (state.draftCompact) the fighters stay 100% visible — match-up
-// panels sit at the sides, relic cards tuck along the bottom margin.
+// Pick-1-of-3 Relic Draft. Compact layout (state.draftCompact) keeps the
+// fighters 100% visible — panels at the sides, cards along the bottom.
 import { FIELD } from '../core/config.js';
 import { PALETTE, FONT_DISPLAY, FONT_BODY, FONT_NUM } from '../data/palette.js';
 import { SET_BY_ID } from '../data/sets.js';
@@ -42,13 +41,13 @@ function fighterPanel(ctx, x, y, f) {
   statBar(ctx, x + 12, y + 102, 'SPD', s.spd);
   statBar(ctx, x + 12, y + 120, 'RCH', s.rch);
   statBar(ctx, x + 12, y + 138, 'PWR', s.pwr);
-  // Signature moves: range in m, startup/active/recovery/on-block.
+  // Signature moves with range and frame data (startup/active/recovery/on-block).
   ctx.fillStyle = '#9a8f7a';
-  ctx.font = `10px ${FONT_NUM}`;
+  ctx.font = `9px ${FONT_NUM}`;
   const moves = ['SP1', 'SP2', 'SP3'].map((id) => moveFor(d.id, id));
   moves.forEach((m, i) => {
     if (!m) return;
-    ctx.fillText(`${m.name} · ${(m.reach / 96).toFixed(1)}m · S${m.startup} A${m.active} R${m.recovery} · ${-m.bstun} OB`, x + 12, y + 162 + i * 14);
+    ctx.fillText(`${m.name} · ${(m.reach / 96).toFixed(1)}m · S${m.startup} A${m.active} R${m.recovery} · ${-m.bstun}`, x + 12, y + 162 + i * 14);
   });
 }
 function drawCompactDraft(ctx, state) {
@@ -56,15 +55,14 @@ function drawCompactDraft(ctx, state) {
   // Side match-up panels — never over the centre fighting lane.
   fighterPanel(ctx, 16, 118, state.p1);
   fighterPanel(ctx, 996, 118, state.p2);
-  // 6-fighter roster strip + match-up tip across the top, clear of the lane.
+  // Six-fighter roster strip (top centre) + the pick pill above the cards.
   drawRosterStrip(ctx, state);
-  // Label above the relic cards.
   ctx.fillStyle = 'rgba(8,6,12,0.78)';
-  ctx.beginPath(); ctx.roundRect(440, 528, 400, 28, 8); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(540, 534, 200, 24, 8); ctx.fill();
   ctx.strokeStyle = PALETTE.brass;
   ctx.lineWidth = 1.5;
   ctx.stroke();
-  textCentered(ctx, 'PICK 1 OF 3 · RELIC DRAFT', 640, 543, `bold 13px ${FONT_BODY}`, '#f2c94c');
+  textCentered(ctx, 'PICK 1 OF 3 · RELIC DRAFT', 640, 547, `bold 11px ${FONT_BODY}`, '#f2c94c');
   // Compact relic cards along the bottom margin, below the fighters' feet.
   const choices = state.draftChoices || state.draft.choices || [];
   choices.forEach((r, i) => {

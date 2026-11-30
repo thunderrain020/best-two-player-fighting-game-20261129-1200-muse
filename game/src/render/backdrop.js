@@ -92,7 +92,7 @@ export function drawBackdrop(ctx, arena, t) {
   const hb = ctx.createRadialGradient(640, 500, 20, 640, 500, 620);
   hb.addColorStop(0, arena.horizon);
   hb.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.globalAlpha = 0.7;
+  ctx.globalAlpha = 0.55;
   ctx.fillStyle = hb;
   ctx.fillRect(0, 360, FIELD.width, 260);
   ctx.globalAlpha = 1;
@@ -123,7 +123,7 @@ export function drawBackdrop(ctx, arena, t) {
   const fg = ctx.createRadialGradient(640, FIELD.groundY + 40, 20, 640, FIELD.groundY + 40, 620);
   fg.addColorStop(0, arena.glow);
   fg.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.globalAlpha = 0.3;
+  ctx.globalAlpha = 0.2;
   ctx.fillStyle = fg;
   ctx.fillRect(0, FIELD.groundY, FIELD.width, FIELD.height - FIELD.groundY);
   ctx.globalAlpha = 1;

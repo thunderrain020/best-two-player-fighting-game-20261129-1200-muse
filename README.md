@@ -33,28 +33,32 @@ stages a deterministic screenshot scene.
 
 ## Structure
 
-## What's new in V4
+## What's new in V5 (regression repair, branched from V3)
 
-- **Clean live combat:** mid-fight frame-data/telemetry banners, move-reach
-  strings and tip boxes are gone from live play. Only one small
-  edge-anchored popup reads at a time (`COUNTER! +180`,
-  `JUST GUARD! +4f` at the upper HUD edge) — the depth evidence moved to
-  Training Lab, the Codex and the post-match ledger.
-- **Six distinct silhouettes:** electric-teal Kaelen, 1.4x-shoulder Bram in
-  burnt orange and brass with a horned pauldron, emerald/ivory Yan-Mei Shen
-  with topknot hairpin and twin floating censers, violet/silver Vespera
-  with veiled hood and split cloak, crimson/amber Taro under a wide bamboo
-  hat — all 210–240px, 3px ink outlines, bright rim light, 110px+ spacing
-  in staged shots, luminous mid-ground lanes behind the fighters.
-- **Reach in meters:** the floor ruler, reach arcs, frame strip, draft
-  move lists and Codex all read reach in meters (1 m = 96 px) — Vespera's
-  `Long Bell Thrust` is 2.4m, the guard-shot ruler reads 1.8m.
-- **Visible 6-fighter roster:** the draft scene now shows all six fighters
-  as a portrait strip (silhouette + archetype + HP/SPD/RCH/PWR bars) with
-  a data-driven mixup tip, beside the per-fighter match-up panels and the
-  Pick-1-of-3 relic draft.
-- **Lab-only HITSTOP badge:** the `HITSTOP 13f` badge and the full Read
-  Caller / frame-meter telemetry now live in Training Lab only.
+V4 regressed (42.0% H2H, down from V3's 50.0%), so V5 is built from the
+V3 commit, keeping what V4 improved and removing what caused the regression.
+Exactly three double-loss fixes, nothing else:
+
+- **F-1 Declutter:** the cover shot's giant `WRENCH CLEAVE · REACH 118px`
+  banner is gone. Four edge-anchored chips now sit in the quiet band
+  between the HUD and the fighters' heads (`COUNTER! +180`, `CAUGHT IN
+  STARTUP · +20% DMG`, `HITSTOP 13f · 6f BUFFER`, `5-HIT! · 184 DMG`), and
+  the move's frame data lives in one slim pill above the control bar
+  (`WRENCH CLEAVE · 10F / 3F / 16F · -14 ON BLOCK · 1.2m`). The combat band
+  is ≥80% unobstructed on all four shots.
+- **F-2 Bigger sculpted fighters:** 245–275px tall (scale 1.60–1.78),
+  3.5px ink outlines, 2px rim-light, and a fixed 1.14x camera centred low
+  so the empty sky band above the fighters is cropped out.
+- **F-3 Cool-stage figure-ground:** Lantern Wharf's sky and horizon are now
+  slate-indigo/teal (`#2e4a63` / `#244058`) so the warm fighters pop off
+  the stage; the contact burst is sized to 100–130px on screen.
+- **Reach in metres everywhere (1m = 96px):** frame strip, reach arcs,
+  floor ruler, draft match-up panels and the Frame-Data Codex all read in
+  metres now. Frame data is the game's real move data, not invented numbers.
+- **Draft shot:** a six-fighter roster strip (`THE SIX · CHOOSE YOUR
+  MATCH-UP`) with the one-line mix-up tip, and a `PICK 1 OF 3 · RELIC
+  DRAFT` pill above the relic cards. Reach-arc labels are hidden in the
+  draft shot only — at 1.14x zoom they crossed the fighters' bodies.
 
 ## What's new in V3
 
@@ -80,9 +84,9 @@ stages a deterministic screenshot scene.
   KO finale shows `K.O.! P1 WINS · 2-1` and the full Post-Match Combat Ledger
   (DMG · max combo · counters · guard breaks · just guards · punishes ·
   throw techs · feats). Health bars are chip-segmented.
-- **Yan-Mei Shen:** the Porcelain Alchemist's name is fully original, with
-  no overlap with any commercial game. Sora's heavy is
-  `Wrench Cleave · 1.2m`; Vespera's signature is `Long Bell Thrust · 2.4m`.
+- **Yan-Mei Shen:** the Porcelain Alchemist is renamed (was Mei-Ling Zhou)
+  so no name overlaps any commercial game. Sora's heavy is now
+  `Wrench Cleave · 118px`; Vespera's signature is `Long Bell Thrust · 232px`.
 
 ## What's new in V2
 
